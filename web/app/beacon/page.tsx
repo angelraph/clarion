@@ -1,0 +1,99 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { queryRender, safeQuery } from "@/lib/gno";
+import { REALMS, gnowebUrl } from "@/lib/config";
+import { parseBeaconRequests } from "@/lib/parse";
+import {
+  SectionHeading,
+  StatCard,
+  UnavailableState,
+  TestnetBanner,
+} from "@/components/ui";
+import BeaconExplorer from "@/components/BeaconExplorer";
+import Reveal from "@/components/Reveal";
+
+export const metadata = { title: "Randomness Beacon — Clearcast" };
+
+async function BeaconContent() {
+  await connection();
+  const markdown = await safeQuery(() => queryRender(REALMS.beacon));
+  const requests = markdown !== null ? parseBeaconRequests(markdown) : null;
+  const fulfilled = requests?.filter((r) => r.status === "fulfilled").length ?? null;
+  const pending = requests?.filter((r) => r.status !== "fulfilled").length ?? null;
+
+  return (
+    <>
+      <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <StatCard label="Total requests" value={requests?.length ?? "—"} />
+        <StatCard label="Fulfilled" value={fulfilled ?? "—"} tone="good" />
+        <StatCard label="Pending" value={pending ?? "—"} tone="warn" />
+        <StatCard
+          label="Entropy source"
+          value="Bonded pool"
+          sub="block height alone is liveness, not randomness"
+        />
+      </div>
+
+      {markdown === null ? (
+        <UnavailableState realm={REALMS.beacon} />
+      ) : (
+        <Reveal>
+          <BeaconExplorer requests={requests ?? []} />
+        </Reveal>
+      )}
+    </>
+  );
+}
+
+export default function BeaconPage() {
+  return (
+    <div>
+      <TestnetBanner />
+      <div className="mx-auto max-w-6xl px-5 py-16">
+        <SectionHeading
+          eyebrow="r/clearcast/beacon"
+          title="Randomness Beacon"
+          body="Request now, fulfill once the block window has passed. Every input that produced a result — the block range, any revealed pool secrets — is public, so a result is a claim to recompute, not a number to trust."
+        />
+
+        <Suspense fallback={<div className="card h-40 animate-pulse" />}>
+          <BeaconContent />
+        </Suspense>
+
+        <Reveal delay={0.1}>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="card p-6">
+              <h2 className="font-medium">How unpredictability actually works here</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+                Gno has no block-hash or system-entropy accessor at all — the
+                VM is deliberately deterministic. The baseline here folds in
+                block height for liveness only. Real unpredictability comes
+                entirely from the bonded commit-reveal pool: anyone can join
+                a round and reveal a secret, and every honest participant
+                only adds entropy, never removes it.
+              </p>
+            </div>
+            <div className="card p-6">
+              <h2 className="font-medium">Call it from your own realm</h2>
+              <pre className="scrollbar-thin mono mt-3 overflow-x-auto rounded-lg bg-[var(--surface-raised)] p-3 text-[12px] leading-relaxed">
+{`import "${REALMS.beacon}"
+
+id, fulfillAt := beacon.Request(cross(cur))
+// … once fulfillAt has passed:
+result, ok := beacon.GetRandomness(id)`}
+              </pre>
+              <a
+                href={gnowebUrl(REALMS.beacon)}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-block text-sm text-[var(--accent-cyan)]"
+              >
+                Open the realm on gnoweb →
+              </a>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  );
+}

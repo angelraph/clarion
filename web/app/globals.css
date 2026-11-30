@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  --background: #07080d;
+  --surface: #0e1017;
+  --surface-raised: #141722;
+  --border: #22263a;
+  --foreground: #e8eaf2;
+  --muted: #8991ac;
+  --accent-blue: #3b6bff;
+  --accent-violet: #7b4dff;
+  --accent-cyan: #33d6ff;
+  --accent-magenta: #d446ff;
+  --good: #2fd480;
+  --warn: #f0b94d;
+  --bad: #ff5c7a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-violet: var(--accent-violet);
+  --color-accent-cyan: var(--accent-cyan);
+  --color-accent-magenta: var(--accent-magenta);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.brand-gradient {
+  background: linear-gradient(110deg, var(--accent-violet), var(--accent-blue) 45%, var(--accent-cyan) 100%);
+}
+
+.brand-gradient-text {
+  background: linear-gradient(110deg, var(--accent-violet), var(--accent-blue) 45%, var(--accent-cyan) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+}
+
+.mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
