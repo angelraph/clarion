@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import HeroVisual from "@/components/HeroVisual";
+import HeroContent from "@/components/HeroContent";
 import StatCounter from "@/components/StatCounter";
 import Reveal from "@/components/Reveal";
 import { fetchSummaryStats } from "@/lib/stats";
@@ -40,36 +41,7 @@ export default function Home() {
       {/* Hero */}
       <section className="relative flex min-h-[86vh] flex-col items-center justify-center overflow-hidden px-5 text-center">
         <HeroVisual />
-        <div className="relative z-10 mx-auto max-w-3xl">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3.5 py-1.5 text-xs text-[var(--muted)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
-            Live on Gno.land · Onyx testnet
-          </div>
-          <h1 className="text-4xl font-semibold tracking-tight md:text-6xl">
-            On-chain randomness and
-            <br />
-            <span className="brand-gradient-text">price feeds for Gno.land.</span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-balance text-[var(--muted)] md:text-lg">
-            Clearcast is an on-chain randomness beacon and multi-attester price
-            oracle for Gno.land. Every realm calls it directly — no off-chain
-            agent, no API key, no separate frontend required.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/beacon"
-              className="brand-gradient rounded-lg px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-[var(--accent-violet)]/20 transition-transform hover:scale-[1.03]"
-            >
-              Explore the Beacon
-            </Link>
-            <Link
-              href="/oracle"
-              className="rounded-lg border border-[var(--border)] px-5 py-2.5 text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--surface-raised)]"
-            >
-              View Price Feeds
-            </Link>
-          </div>
-        </div>
+        <HeroContent />
       </section>
 
       {/* Live stats */}
