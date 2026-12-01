@@ -3,7 +3,7 @@ package beacon
 import (
 	"strconv"
 
-	pbeacon "gno.land/p/clearcast/beacon"
+	pbeacon "gno.land/p/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clearcast/beacon"
 	"gno.land/p/nt/avl/v0"
 )
 

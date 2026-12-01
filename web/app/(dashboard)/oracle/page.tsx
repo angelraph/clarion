@@ -3,14 +3,8 @@ import { connection } from "next/server";
 import { queryRender, safeQuery } from "@/lib/gno";
 import { REALMS, gnowebUrl } from "@/lib/config";
 import { parseOracleFeeds } from "@/lib/parse";
-import {
-  SectionHeading,
-  Table,
-  Tr,
-  Td,
-  UnavailableState,
-  TestnetBanner,
-} from "@/components/ui";
+import { SectionHeading, UnavailableState, TestnetBanner } from "@/components/ui";
+import OracleTable from "@/components/OracleTable";
 import Reveal from "@/components/Reveal";
 
 export const metadata = { title: "Price Oracle — Clearcast" };
@@ -40,24 +34,7 @@ async function OracleContent() {
         <UnavailableState realm={REALMS.oracle} />
       ) : feeds && feeds.length > 0 ? (
         <Reveal>
-          <div className="card p-2">
-            <Table columns={["Symbol", "Price (USD)", "Submitters", "Last updated"]}>
-              {feeds.map((f) => (
-                <Tr key={f.symbol}>
-                  <Td>
-                    <span className="font-medium">{f.symbol}</span>
-                  </Td>
-                  <Td className="mono">
-                    {(f.price / 1e8).toLocaleString(undefined, { maximumFractionDigits: 4 })}
-                  </Td>
-                  <Td>{f.submitters}</Td>
-                  <Td className="mono text-[var(--muted)]">
-                    {f.timestamp ? new Date(f.timestamp * 1000).toLocaleString() : "—"}
-                  </Td>
-                </Tr>
-              ))}
-            </Table>
-          </div>
+          <OracleTable feeds={feeds} />
         </Reveal>
       ) : (
         <div className="card p-10 text-center text-sm text-[var(--muted)]">
@@ -73,7 +50,7 @@ export default function OraclePage() {
   return (
     <div>
       <TestnetBanner />
-      <div className="mx-auto max-w-6xl px-5 py-16">
+      <div className="max-w-6xl px-8 py-10">
         <SectionHeading
           eyebrow="r/clearcast/oracle"
           title="Price Oracle"

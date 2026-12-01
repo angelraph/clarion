@@ -64,7 +64,7 @@ export function Table({
   columns,
   children,
 }: {
-  columns: string[];
+  columns: ReactNode[];
   children: ReactNode;
 }) {
   return (
@@ -72,8 +72,8 @@ export function Table({
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-[var(--border)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
-            {columns.map((c) => (
-              <th key={c} className="px-4 py-2.5 font-medium">
+            {columns.map((c, i) => (
+              <th key={i} className="px-4 py-2.5 font-medium">
                 {c}
               </th>
             ))}
@@ -136,6 +136,42 @@ export function SectionHeading({
       <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>
       {body && <p className="mt-3 max-w-2xl text-[var(--muted)]">{body}</p>}
     </div>
+  );
+}
+
+export function InfoTip({ text }: { text: string }) {
+  return (
+    <span className="group relative ml-1 inline-flex cursor-help items-center">
+      <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[var(--muted)]/50 text-[9px] leading-none text-[var(--muted)]">
+        i
+      </span>
+      <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-52 -translate-x-1/2 rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-2.5 py-2 text-xs normal-case leading-snug text-[var(--foreground)] opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
+        {text}
+      </span>
+    </span>
+  );
+}
+
+export function FilterChip({
+  label,
+  active,
+  onClick,
+}: {
+  label: string;
+  active?: boolean;
+  onClick?: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors ${
+        active
+          ? "border-[var(--accent-cyan)]/40 bg-[var(--accent-cyan)]/10 text-[var(--accent-cyan)]"
+          : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
+      }`}
+    >
+      {label}
+    </button>
   );
 }
 

@@ -72,7 +72,7 @@ export default function AttestersPage() {
   return (
     <div>
       <TestnetBanner />
-      <div className="mx-auto max-w-6xl px-5 py-16">
+      <div className="max-w-6xl px-8 py-10">
         <SectionHeading
           eyebrow="r/clearcast/oracle"
           title="Attesters"

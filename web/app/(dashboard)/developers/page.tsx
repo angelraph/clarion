@@ -15,7 +15,7 @@ const REALM_ROWS = [
 
 export default function DevelopersPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-16">
+    <div className="max-w-6xl px-8 py-10">
       <SectionHeading
         eyebrow="Build on Clearcast"
         title="Developer Hub"

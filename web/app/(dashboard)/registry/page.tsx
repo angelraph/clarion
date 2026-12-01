@@ -69,7 +69,7 @@ export default function RegistryPage() {
   return (
     <div>
       <TestnetBanner />
-      <div className="mx-auto max-w-6xl px-5 py-16">
+      <div className="max-w-6xl px-8 py-10">
         <SectionHeading
           eyebrow="r/clearcast/registry"
           title="Registry"
@@ -82,7 +82,7 @@ export default function RegistryPage() {
 
         <Reveal delay={0.1}>
           <div className="mt-10 card p-6">
-            <h2 className="font-medium">Why this page can be trusted</h2>
+            <h2 className="font-medium">Why these numbers are real</h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
               Recording is gated: only an admin-allowlisted realm may write a
               stat here at all, and a rejected call is a silent no-op rather

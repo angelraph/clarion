@@ -10,6 +10,7 @@ import {
   TestnetBanner,
 } from "@/components/ui";
 import BeaconExplorer from "@/components/BeaconExplorer";
+import BeaconLiveCard from "@/components/BeaconLiveCard";
 import Reveal from "@/components/Reveal";
 
 export const metadata = { title: "Randomness Beacon — Clearcast" };
@@ -20,11 +21,19 @@ async function BeaconContent() {
   const requests = markdown !== null ? parseBeaconRequests(markdown) : null;
   const fulfilled = requests?.filter((r) => r.status === "fulfilled").length ?? null;
   const pending = requests?.filter((r) => r.status !== "fulfilled").length ?? null;
+  const latest = requests && requests.length > 0 ? requests[requests.length - 1] : null;
 
   return (
     <>
-      <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <StatCard label="Total requests" value={requests?.length ?? "—"} />
+      <div className="mb-6">
+        <BeaconLiveCard
+          latestId={latest?.id ?? null}
+          latestStatus={latest?.status ?? null}
+          totalRequests={requests?.length ?? null}
+        />
+      </div>
+
+      <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-3">
         <StatCard label="Fulfilled" value={fulfilled ?? "—"} tone="good" />
         <StatCard label="Pending" value={pending ?? "—"} tone="warn" />
         <StatCard
@@ -49,11 +58,11 @@ export default function BeaconPage() {
   return (
     <div>
       <TestnetBanner />
-      <div className="mx-auto max-w-6xl px-5 py-16">
+      <div className="max-w-6xl px-8 py-10">
         <SectionHeading
           eyebrow="r/clearcast/beacon"
           title="Randomness Beacon"
-          body="Request now, fulfill once the block window has passed. Every input that produced a result — the block range, any revealed pool secrets — is public, so a result is a claim to recompute, not a number to trust."
+          body="Request now, fulfill once the block window has passed. Every input that produced a result — the block range, any revealed pool secrets — is public, so anyone can recompute it and check it against the inputs."
         />
 
         <Suspense fallback={<div className="card h-40 animate-pulse" />}>

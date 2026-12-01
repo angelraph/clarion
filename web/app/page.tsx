@@ -46,14 +46,14 @@ export default function Home() {
             Live on Gno.land · Onyx testnet
           </div>
           <h1 className="text-4xl font-semibold tracking-tight md:text-6xl">
-            Randomness and price data,
+            On-chain randomness and
             <br />
-            <span className="brand-gradient-text">verified, not trusted.</span>
+            <span className="brand-gradient-text">price feeds for Gno.land.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-balance text-[var(--muted)] md:text-lg">
             Clearcast is an on-chain randomness beacon and multi-attester price
             oracle for Gno.land. Every realm calls it directly — no off-chain
-            agent, no API key, no separate frontend to trust.
+            agent, no API key, no separate frontend required.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link

@@ -9,7 +9,7 @@ import (
 	"chain/runtime/unsafe"
 	"strconv"
 
-	"gno.land/p/clearcast/types"
+	"gno.land/p/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clearcast/types"
 	"gno.land/p/nt/avl/v0"
 )
 
