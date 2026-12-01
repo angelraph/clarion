@@ -1,9 +1,20 @@
 # Clearcast
 
 A verifiable randomness and data-attestation oracle for Gno.land. Other
-realms call it directly — no frontend, no off-chain server — and every
-input that goes into a result is public, so a result is a claim to recompute
-and check, not a number to trust.
+realms call it directly — no off-chain server required — and every input
+that goes into a result is public, so anyone can recompute and check it.
+
+**Live now:**
+- Dashboard: https://clearcast-kappa.vercel.app
+- Network: Gno.land Onyx testnet (`onyx-1`)
+- Deployer / namespace address: `g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t`
+- Realm paths:
+  - `gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clearcast/registry`
+  - `gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clearcast/beacon`
+  - `gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clearcast/oracle`
+  - `gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clearcast/demo/dice`
+  - `gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clearcast/demo/resolver`
+- Browse any of them directly on gnoweb: `https://latest.testnets.gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clearcast/<name>`
 
 Built for the Gnome Tavern Hackathon. Nothing on the Builds page (69
 submissions reviewed) provides this, and several submissions in this same
