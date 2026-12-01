@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import HeroVisual from "@/components/HeroVisual";
 import HeroContent from "@/components/HeroContent";
+import HeroLivePanel from "@/components/HeroLivePanel";
+import HeroLivePanelClient from "@/components/HeroLivePanelClient";
 import StatCounter from "@/components/StatCounter";
 import Reveal from "@/components/Reveal";
 import { fetchSummaryStats } from "@/lib/stats";
@@ -38,10 +40,28 @@ function StatsFallback() {
 export default function Home() {
   return (
     <div>
-      {/* Hero */}
-      <section className="relative flex min-h-[86vh] flex-col items-center justify-center overflow-hidden px-5 text-center">
+      {/* Hero — split layout: copy left, live data panel right (Pyth
+          Network's own marketing page uses exactly this split, not a
+          centered stack) */}
+      <section className="relative flex min-h-[86vh] items-center overflow-hidden px-5 py-20">
         <HeroVisual />
-        <HeroContent />
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+          <HeroContent />
+          <div className="flex justify-center lg:justify-end">
+            <Suspense
+              fallback={
+                <HeroLivePanelClient
+                  latestId={null}
+                  latestStatus={null}
+                  symbol={null}
+                  price={null}
+                />
+              }
+            >
+              <HeroLivePanel />
+            </Suspense>
+          </div>
+        </div>
       </section>
 
       {/* Live stats */}
@@ -71,34 +91,57 @@ export default function Home() {
             {
               href: "/oracle",
               title: "Price Oracle",
-              body: "Multiple attesters submit a price; one bad or stale submission can only nudge the median, never swing it.",
-              accent: "var(--accent-blue)",
+              gradient: "linear-gradient(135deg, var(--accent-blue), var(--accent-cyan))",
+              points: [
+                "Multiple independent attesters per symbol",
+                "5% deviation band rejects outliers before they reach the median",
+                "Free read — GetPrice() costs a consumer nothing",
+              ],
             },
             {
               href: "/beacon",
               title: "Randomness Beacon",
-              body: "Request now, fulfill later — every input that produced the result is public, so you can recompute it yourself.",
-              accent: "var(--accent-violet)",
+              gradient: "linear-gradient(135deg, var(--accent-violet), var(--accent-magenta))",
+              points: [
+                "Request now, fulfill once the block window passes",
+                "Every input is public — recompute any result yourself",
+                "Bonded commit-reveal pool adds real unpredictability",
+              ],
             },
             {
               href: "/registry",
               title: "Adoption Registry",
-              body: "A live leaderboard of every realm actually calling Clearcast — not a claim in a README, a page that updates itself.",
-              accent: "var(--accent-cyan)",
+              gradient: "linear-gradient(135deg, var(--accent-cyan), var(--accent-blue))",
+              points: [
+                "Logs every real call into the beacon or the oracle",
+                "Allowlist-gated — an unauthorized call is a silent no-op",
+                "A live leaderboard, not a claim in a README",
+              ],
             },
           ].map((card, i) => (
             <Reveal key={card.href} delay={i * 0.08}>
-              <Link href={card.href} className="card group block h-full p-6">
+              <Link href={card.href} className="card group block h-full overflow-hidden">
                 <div
-                  className="mb-4 h-1 w-10 rounded-full"
-                  style={{ background: card.accent }}
-                />
-                <h3 className="text-lg font-medium">{card.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-                  {card.body}
-                </p>
-                <div className="mt-4 text-sm text-[var(--accent-cyan)] opacity-0 transition-opacity group-hover:opacity-100">
-                  View live data →
+                  className="relative h-28 overflow-hidden"
+                  style={{ background: card.gradient }}
+                >
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.25),transparent_60%)]" />
+                  <h3 className="absolute bottom-3 left-5 text-xl font-semibold text-white">
+                    {card.title}
+                  </h3>
+                </div>
+                <div className="p-5">
+                  <ul className="space-y-2 text-sm text-[var(--muted)]">
+                    {card.points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--good)]" />
+                        {pt}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-4 text-sm text-[var(--accent-cyan)] opacity-0 transition-opacity group-hover:opacity-100">
+                    View live data →
+                  </div>
                 </div>
               </Link>
             </Reveal>

@@ -25,7 +25,7 @@ export default function HeroContent() {
       variants={container}
       initial="hidden"
       animate="show"
-      className="relative z-10 mx-auto max-w-3xl"
+      className="relative z-10 max-w-xl text-left"
     >
       <motion.div
         variants={item}
@@ -49,7 +49,7 @@ export default function HeroContent() {
 
       <motion.p
         variants={item}
-        className="mx-auto mt-5 max-w-xl text-balance text-[var(--muted)] md:text-lg"
+        className="mt-5 text-balance text-[var(--muted)] md:text-lg"
       >
         Clearcast is an on-chain randomness beacon and multi-attester price
         oracle for Gno.land. Every realm calls it directly — no off-chain
@@ -58,7 +58,7 @@ export default function HeroContent() {
 
       <motion.div
         variants={item}
-        className="mt-8 flex flex-wrap items-center justify-center gap-3"
+        className="mt-8 flex flex-wrap items-center justify-start gap-3"
       >
         <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
           <Link

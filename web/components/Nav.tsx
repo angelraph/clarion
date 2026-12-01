@@ -12,22 +12,12 @@ export default function Nav() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-3">
-          <Link
-            href="/overview"
-            className="rounded-md border border-[var(--border)] px-3.5 py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--surface-raised)]"
-          >
-            Open Dashboard
-          </Link>
-          <a
-            href="https://dorahacks.io/hackathon/gnome-tavern/detail"
-            target="_blank"
-            rel="noreferrer"
-            className="hidden rounded-md border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--muted)] hover:text-[var(--foreground)] sm:inline-block"
-          >
-            Gnome Tavern Hackathon
-          </a>
-        </div>
+        <Link
+          href="/overview"
+          className="rounded-md border border-[var(--border)] px-3.5 py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--surface-raised)]"
+        >
+          Open Dashboard
+        </Link>
       </div>
     </header>
   );
