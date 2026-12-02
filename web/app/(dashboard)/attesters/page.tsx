@@ -14,7 +14,7 @@ import {
 } from "@/components/ui";
 import Reveal from "@/components/Reveal";
 
-export const metadata = { title: "Attesters — Clearcast" };
+export const metadata = { title: "Attesters — Clarion" };
 
 async function AttestersContent() {
   await connection();
@@ -74,7 +74,7 @@ export default function AttestersPage() {
       <TestnetBanner />
       <div className="max-w-6xl px-8 py-10">
         <SectionHeading
-          eyebrow="r/clearcast/oracle"
+          eyebrow="r/clarion/oracle"
           title="Attesters"
           body="Wallets authorized to submit a price. v1 is admin-registered — the stated v2 step replaces this with staking, so anyone can register by bonding GNOT and a bad submission slashes the bond instead of an admin deciding who may speak."
         />

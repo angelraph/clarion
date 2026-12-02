@@ -34,7 +34,7 @@ export default function HeroLivePanelClient({
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--good)] opacity-60" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--good)]" />
           </span>
-          r/clearcast/beacon{".".repeat((tick % 3) + 1)}
+          r/clarion/beacon{".".repeat((tick % 3) + 1)}
         </div>
         <span className="mono text-[10px] text-[var(--muted)]">onyx-1</span>
       </div>
@@ -50,7 +50,7 @@ export default function HeroLivePanelClient({
       <div className="my-4 border-t border-[var(--border)]" />
 
       <div className="flex items-center justify-between">
-        <div className="text-xs text-[var(--muted)]">r/clearcast/oracle</div>
+        <div className="text-xs text-[var(--muted)]">r/clarion/oracle</div>
         <div className="mono text-xs text-[var(--muted)]">{symbol ?? "—"}</div>
       </div>
       <div className="mono mt-1 text-2xl text-[var(--accent-cyan)]">

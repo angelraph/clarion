@@ -21,7 +21,7 @@ async function LiveStats() {
       <StatCounter value={stats.oracleFeeds} label="live price feeds" />
       <StatCounter
         value={stats.registeredConsumers}
-        label="realms building on Clearcast"
+        label="realms building on Clarion"
       />
     </>
   );
@@ -32,7 +32,7 @@ function StatsFallback() {
     <>
       <StatCounter value={null} label="randomness requests settled" />
       <StatCounter value={null} label="live price feeds" />
-      <StatCounter value={null} label="realms building on Clearcast" />
+      <StatCounter value={null} label="realms building on Clarion" />
     </>
   );
 }

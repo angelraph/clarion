@@ -6,7 +6,7 @@ import HeroLivePanelClient from "@/components/HeroLivePanelClient";
 
 /** The hero's right-hand visual: not decoration — an actual live reading
  * off the chain, styled after random.oter.io's "big monospace number in a
- * dark panel" identity. This is what makes the hero specific to Clearcast
+ * dark panel" identity. This is what makes the hero specific to Clarion
  * instead of a generic gradient-blob SaaS hero. */
 export default async function HeroLivePanel() {
   await connection();

@@ -32,7 +32,7 @@ export default function BeaconLiveCard({
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--good)] opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--good)]" />
             </span>
-            Watching r/clearcast/beacon{dots}
+            Watching r/clarion/beacon{dots}
           </div>
           <div className="mono text-4xl font-semibold tracking-tight md:text-5xl">
             {latestId !== null ? `#${latestId}` : "—"}

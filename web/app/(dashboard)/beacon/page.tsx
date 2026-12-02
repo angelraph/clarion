@@ -13,7 +13,7 @@ import BeaconExplorer from "@/components/BeaconExplorer";
 import BeaconLiveCard from "@/components/BeaconLiveCard";
 import Reveal from "@/components/Reveal";
 
-export const metadata = { title: "Randomness Beacon — Clearcast" };
+export const metadata = { title: "Randomness Beacon — Clarion" };
 
 async function BeaconContent() {
   await connection();
@@ -60,7 +60,7 @@ export default function BeaconPage() {
       <TestnetBanner />
       <div className="max-w-6xl px-8 py-10">
         <SectionHeading
-          eyebrow="r/clearcast/beacon"
+          eyebrow="r/clarion/beacon"
           title="Randomness Beacon"
           body="Request now, fulfill once the block window has passed. Every input that produced a result — the block range, any revealed pool secrets — is public, so anyone can recompute it and check it against the inputs."
         />

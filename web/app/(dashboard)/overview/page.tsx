@@ -14,7 +14,7 @@ import {
   TestnetBanner,
 } from "@/components/ui";
 
-export const metadata = { title: "Overview — Clearcast" };
+export const metadata = { title: "Overview — Clarion" };
 
 async function OverviewContent() {
   await connection();
@@ -29,7 +29,7 @@ async function OverviewContent() {
     <>
       {!data.reachable && (
         <div className="mb-8">
-          <UnavailableState realm="any Clearcast realm" />
+          <UnavailableState realm="any Clarion realm" />
         </div>
       )}
 
@@ -148,7 +148,7 @@ export default function OverviewPage() {
         <SectionHeading
           eyebrow="Network status"
           title="Overview"
-          body="A live snapshot pulled directly from every Clearcast realm on Onyx — refresh the page and it refreshes the data."
+          body="A live snapshot pulled directly from every Clarion realm on Onyx — refresh the page and it refreshes the data."
         />
         <Suspense fallback={<OverviewFallback />}>
           <OverviewContent />

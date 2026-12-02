@@ -6,9 +6,9 @@ export default function Nav() {
     <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--background)]/85 backdrop-blur">
       <div className="mx-auto flex max-w-[1600px] items-center justify-between px-5 py-3">
         <Link href="/" className="flex items-center gap-2.5">
-          <Image src="/clearcast-logo.webp" alt="Clearcast" width={28} height={28} className="rounded-sm" />
+          <Image src="/clarion-logo.webp" alt="Clarion" width={28} height={28} className="rounded-sm" />
           <span className="text-[15px] font-semibold tracking-tight">
-            Clear<span className="brand-gradient-text">cast</span>
+            Clar<span className="brand-gradient-text">ion</span>
           </span>
         </Link>
 

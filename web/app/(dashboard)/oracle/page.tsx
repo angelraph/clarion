@@ -7,7 +7,7 @@ import { SectionHeading, UnavailableState, TestnetBanner } from "@/components/ui
 import OracleTable from "@/components/OracleTable";
 import Reveal from "@/components/Reveal";
 
-export const metadata = { title: "Price Oracle — Clearcast" };
+export const metadata = { title: "Price Oracle — Clarion" };
 
 async function OracleContent() {
   await connection();
@@ -52,7 +52,7 @@ export default function OraclePage() {
       <TestnetBanner />
       <div className="max-w-6xl px-8 py-10">
         <SectionHeading
-          eyebrow="r/clearcast/oracle"
+          eyebrow="r/clarion/oracle"
           title="Price Oracle"
           body="Multiple attesters submit a price for a symbol. A submission outside a 5% deviation band of the current aggregate is rejected before it ever reaches the median — one bad or stale attester can only nudge the result, never swing it."
         />

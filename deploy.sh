@@ -2,7 +2,7 @@
 set -e
 export PATH="$HOME/.gno/bin:$PATH"
 
-KEY="clearcast-deployer"
+KEY="clarion-deployer"
 CHAINID="onyx-1"
 REMOTE="https://rpc.onyx.testnets.gno.land:443"
 ADDR="g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t"
@@ -24,13 +24,13 @@ deploy() {
   echo
 }
 
-deploy "gno.land/p/${ADDR}/clearcast/types" "$ROOT/p/clearcast/types"
-deploy "gno.land/p/${ADDR}/clearcast/beacon" "$ROOT/p/clearcast/beacon"
-deploy "gno.land/p/${ADDR}/clearcast/feed" "$ROOT/p/clearcast/feed"
-deploy "gno.land/r/${ADDR}/clearcast/registry" "$ROOT/r/clearcast/registry"
-deploy "gno.land/r/${ADDR}/clearcast/beacon" "$ROOT/r/clearcast/beacon"
-deploy "gno.land/r/${ADDR}/clearcast/oracle" "$ROOT/r/clearcast/oracle"
-deploy "gno.land/r/${ADDR}/clearcast/demo/dice" "$ROOT/r/clearcast/demo/dice"
-deploy "gno.land/r/${ADDR}/clearcast/demo/resolver" "$ROOT/r/clearcast/demo/resolver"
+deploy "gno.land/p/${ADDR}/clarion/types" "$ROOT/p/clarion/types"
+deploy "gno.land/p/${ADDR}/clarion/beacon" "$ROOT/p/clarion/beacon"
+deploy "gno.land/p/${ADDR}/clarion/feed" "$ROOT/p/clarion/feed"
+deploy "gno.land/r/${ADDR}/clarion/registry" "$ROOT/r/clarion/registry"
+deploy "gno.land/r/${ADDR}/clarion/beacon" "$ROOT/r/clarion/beacon"
+deploy "gno.land/r/${ADDR}/clarion/oracle" "$ROOT/r/clarion/oracle"
+deploy "gno.land/r/${ADDR}/clarion/demo/dice" "$ROOT/r/clarion/demo/dice"
+deploy "gno.land/r/${ADDR}/clarion/demo/resolver" "$ROOT/r/clarion/demo/resolver"
 
 echo "ALL DEPLOYS COMPLETE"

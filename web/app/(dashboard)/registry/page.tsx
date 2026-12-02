@@ -14,7 +14,7 @@ import {
 } from "@/components/ui";
 import Reveal from "@/components/Reveal";
 
-export const metadata = { title: "Registry — Clearcast" };
+export const metadata = { title: "Registry — Clarion" };
 
 async function RegistryContent() {
   await connection();
@@ -71,7 +71,7 @@ export default function RegistryPage() {
       <TestnetBanner />
       <div className="max-w-6xl px-8 py-10">
         <SectionHeading
-          eyebrow="r/clearcast/registry"
+          eyebrow="r/clarion/registry"
           title="Registry"
           body="Every realm that has actually called the beacon or the oracle, logged live. This is the direct evidence for adoption — not a hope about strangers, a page that updates the moment a new consumer calls in."
         />

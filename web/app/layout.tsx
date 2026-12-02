@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Clearcast — Verifiable randomness and price data for Gno.land",
+  title: "Clarion — Verifiable randomness and price data for Gno.land",
   description:
     "A verifiable randomness beacon and multi-attester price oracle running live on the Gno.land Onyx testnet. Built for the Gnome Tavern Hackathon.",
 };

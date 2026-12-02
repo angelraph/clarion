@@ -51,7 +51,7 @@ export default function HeroContent() {
         variants={item}
         className="mt-5 text-balance text-[var(--muted)] md:text-lg"
       >
-        Clearcast is an on-chain randomness beacon and multi-attester price
+        Clarion is an on-chain randomness beacon and multi-attester price
         oracle for Gno.land. Every realm calls it directly — no off-chain
         agent, no API key, no separate frontend required.
       </motion.p>

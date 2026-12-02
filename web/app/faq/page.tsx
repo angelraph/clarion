@@ -1,11 +1,11 @@
 import { SectionHeading } from "@/components/ui";
 import Reveal from "@/components/Reveal";
 
-export const metadata = { title: "FAQ — Clearcast" };
+export const metadata = { title: "FAQ — Clarion" };
 
 const FAQS: { q: string; a: string }[] = [
   {
-    q: "What is Clearcast, in one sentence?",
+    q: "What is Clarion, in one sentence?",
     a: "A randomness beacon and a multi-attester price oracle that live entirely on Gno.land — other realms call them directly, with no off-chain agent, API key, or separate frontend required.",
   },
   {
@@ -14,7 +14,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Why not use Gno's existing oracle framework, gnorkle?",
-    a: "gnorkle is real and official, but it's a generic framework you build your own oracle on top of, and it needs an off-chain 'agent' process to feed it data. It was built for GitHub metrics, not price or randomness, and nothing built on it for those use cases appears deployed anywhere live. Clearcast is the opposite trade: fully on-chain, zero off-chain infrastructure, ready to call today.",
+    a: "gnorkle is real and official, but it's a generic framework you build your own oracle on top of, and it needs an off-chain 'agent' process to feed it data. It was built for GitHub metrics, not price or randomness, and nothing built on it for those use cases appears deployed anywhere live. Clarion is the opposite trade: fully on-chain, zero off-chain infrastructure, ready to call today.",
   },
   {
     q: "Who can submit a price?",

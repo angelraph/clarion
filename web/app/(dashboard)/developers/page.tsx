@@ -3,7 +3,7 @@ import { ONYX_RPC } from "@/lib/gno";
 import { SectionHeading, Table, Tr, Td, MonoHash } from "@/components/ui";
 import Reveal from "@/components/Reveal";
 
-export const metadata = { title: "Developer Hub — Clearcast" };
+export const metadata = { title: "Developer Hub — Clarion" };
 
 const REALM_ROWS = [
   { name: "Registry", path: REALMS.registry, note: "Adoption leaderboard, deploy first" },
@@ -17,7 +17,7 @@ export default function DevelopersPage() {
   return (
     <div className="max-w-6xl px-8 py-10">
       <SectionHeading
-        eyebrow="Build on Clearcast"
+        eyebrow="Build on Clarion"
         title="Developer Hub"
         body="Every realm below is a normal Gno import — no SDK, no API key, no off-chain relayer. Call its exported functions the same way you'd call any other package."
       />

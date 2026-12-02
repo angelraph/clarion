@@ -5,7 +5,7 @@ export default function Footer() {
     <footer className="border-t border-[var(--border)] py-10">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 text-sm text-[var(--muted)] md:flex-row md:items-start md:justify-between">
         <div className="max-w-sm">
-          <div className="text-[var(--foreground)]">Clearcast</div>
+          <div className="text-[var(--foreground)]">Clarion</div>
           <p className="mt-2 leading-relaxed">
             A verifiable randomness beacon and price oracle for Gno.land. Every
             number on this site comes from a live query against the Onyx
@@ -33,7 +33,7 @@ export default function Footer() {
               <li><Link href="/faq" className="hover:text-[var(--foreground)]">FAQ</Link></li>
               <li>
                 <a
-                  href="https://github.com"
+                  href="https://github.com/angelraph/clarion"
                   target="_blank"
                   rel="noreferrer"
                   className="hover:text-[var(--foreground)]"
