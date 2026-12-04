@@ -9,7 +9,7 @@ import (
 	"strconv"
 
 	"gno.land/p/nt/avl/v0"
-	"gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clarion/beacon"
+	"gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/beacon"
 )
 
 type roll struct {

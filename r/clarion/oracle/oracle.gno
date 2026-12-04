@@ -6,8 +6,8 @@ package oracle
 import (
 	"strconv"
 
-	"gno.land/p/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clarion/feed"
-	"gno.land/p/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clarion/types"
+	"gno.land/p/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/feed"
+	"gno.land/p/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/types"
 	"gno.land/p/nt/avl/v0"
 )
 

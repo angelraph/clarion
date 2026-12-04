@@ -6,7 +6,7 @@ import (
 	"chain/runtime"
 	"strconv"
 
-	pbeacon "gno.land/p/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clarion/beacon"
+	pbeacon "gno.land/p/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/beacon"
 	"gno.land/p/nt/avl/v0"
 )
 
@@ -28,6 +28,21 @@ type poolRound struct {
 
 var pools avl.Tree // key: target block string -> *poolRound
 
+// escrowed tracks how much of the realm's own ugnot balance is spoken for
+// by bonds from rounds that have not paid out yet. It exists because
+// GetCoin on an OriginSend banker — on real Onyx, not only in
+// gnovm/tests/stdlibs's local mock — returns the realm's whole historical
+// ugnot balance, not this message's own envelope (X_bankerGetCoin in
+// gnovm/stdlibs/chain/banker/banker.go ignores the BankerType argument
+// entirely and calls the generic Banker.GetCoin). A second real joiner's
+// GetCoin therefore includes the first joiner's still-held bond, and
+// without this line double-counts it as their own. Found by running a
+// real two-wallet round on Onyx: pool_test.gno's only end-to-end
+// JoinRound coverage is single-participant (see that file's own comment
+// on why), so it never exercised a second real joiner against this exact
+// call. balance - escrowed is each call's true per-message delta.
+var escrowed int64
+
 // JoinRound commits a secret for a future round and bonds real GNOT
 // behind it. Attach at least BondAmount ugnot via -send when calling this
 // through gnokey. The bond comes back (with interest, if anyone else
@@ -39,17 +54,38 @@ func JoinRound(cur realm, targetBlock int64, commit [32]byte) {
 	}
 	caller := cur.Previous().Address().String()
 
-	// BankerTypeOriginSend scopes this banker to exactly what this
-	// message's send-envelope credited to this realm — not the realm's
-	// total historical balance — and the banker package itself refuses
-	// to construct one unless the caller is a direct user call (see
-	// chain/banker's own NewBanker guard), so this can't be spoofed by an
-	// intermediate realm forwarding a smaller amount than it claims.
-	sent := banker.NewBanker(banker.BankerTypeOriginSend, cur).GetCoin(cur.Address(), "ugnot")
+	// The banker package itself refuses to construct an OriginSend
+	// banker unless the caller is a direct user call (see chain/banker's
+	// own NewBanker guard), so this can't be spoofed by an intermediate
+	// realm forwarding a smaller amount than it claims. But GetCoin's
+	// result is the realm's running balance, not this message's
+	// envelope alone — see escrowed's comment — so the actual send is
+	// the balance net of whatever earlier rounds already escrowed.
+	ob := banker.NewBanker(banker.BankerTypeOriginSend, cur)
+	balance := ob.GetCoin(cur.Address(), "ugnot")
+	sent := balance - escrowed
 	if sent < BondAmount {
 		panic("clarion/beacon: bond too small, attach at least " +
 			strconv.FormatInt(BondAmount, 10) + "ugnot")
 	}
+
+	// A self-send of exactly this message's own delta — not the whole
+	// balance GetCoin reported — done only so the chain's stranded-funds
+	// guard sees this envelope as read. GetCoin alone does not satisfy
+	// it, and sending more than this message actually contributed would
+	// panic against the OriginSend limit (it did, the first time this
+	// was tried against a real second joiner). Only an OriginSend
+	// SendCoins call marks it observed (see
+	// gno.land/pkg/sdk/vm/keeper.go's OriginSendObserved check, and
+	// chain/banker's X_bankerSendCoins, the only path that calls
+	// ctx.MarkOriginSendObserved()). Found live on Onyx, not in local
+	// tests: TestBanker's mock never enforces this, so
+	// TestJoinRoundRejectsSmallBond and
+	// TestJoinRevealCloseRoundSingleParticipant both passed locally while
+	// every real on-chain JoinRound call with -send attached failed with
+	// UnobservedSendError until this line was added.
+	ob.SendCoins(cur.Address(), cur.Address(), chain.Coins{chain.NewCoin("ugnot", sent)})
+	escrowed += sent
 
 	round := roundFor(targetBlock)
 	if round.closed {
@@ -117,6 +153,21 @@ func CloseRound(cur realm, targetBlock int64) {
 		payout := round.bonds[addr] + share
 		rb.SendCoins(cur.Address(), address(addr), chain.Coins{chain.NewCoin("ugnot", payout)})
 	}
+	// Reached only when at least one revealer got paid (see the early
+	// return above for the nobody-revealed case, where every bond stays
+	// escrowed on purpose — the realm keeps it, but it is still this
+	// round's money, not a future joiner's). Here the round's whole
+	// bonded total leaves "open" status one way or another — paid out to
+	// a revealer, or left behind only as an integer-division remainder —
+	// so escrowed must drop by the round's full bonded total, not just
+	// what was actually paid out, or the next JoinRound's delta
+	// calculation (see escrowed's comment) would wrongly attribute that
+	// remainder to the next joiner.
+	var roundTotal int64
+	for _, b := range round.bonds {
+		roundTotal += b
+	}
+	escrowed -= roundTotal
 }
 
 // poolEntropyFor folds every valid reveal for targetBlock together. With

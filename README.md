@@ -8,14 +8,14 @@ recompute and check it instead of trusting it.
 **Live now:**
 - Dashboard: https://clearcast-kappa.vercel.app
 - Network: Gno.land Onyx testnet (`onyx-1`)
-- Deployer / namespace address: `g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t`
+- Deployer / namespace address: `g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0`
 - Realm paths:
-  - `gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clarion/registry`
-  - `gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clarion/beacon`
-  - `gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clarion/oracle`
-  - `gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clarion/demo/dice`
-  - `gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clarion/demo/resolver`
-- Browse any of them directly on gnoweb: `https://latest.testnets.gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clarion/<name>`
+  - `gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/registry`
+  - `gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/beacon/v3` — see "What's been verified" below for why `/v3`, not `/beacon`
+  - `gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/oracle`
+  - `gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/demo/dice/v3`
+  - `gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/demo/resolver`
+- Browse any of them directly on gnoweb: `https://latest.testnets.gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/<name>`
 
 Built for the Gnome Tavern Hackathon. Checked against the Builds page
 directly (162 submissions as of this writing, not the smaller count an
@@ -95,7 +95,11 @@ round who actually did reveal, paid out for real through
 now earns a share of whatever the silent ones forfeited. Say in the demo
 that this is what makes joining a round a real economic claim, not a
 courtesy — and that with zero joiners, the beacon still works end to end
-for liveness, it just isn't unpredictable yet.
+for liveness, it just isn't unpredictable yet. This isn't a claim taken
+on faith: a real two-wallet round ran end to end against `beacon/v3` on
+Onyx — one joined and revealed, one joined and never showed, and
+`CloseRound` paid the revealer both bonds back for real, confirmed with
+a direct `bank/balances` query, not a log line.
 
 ## How the oracle works
 
@@ -161,6 +165,47 @@ A second finding was prior art, not a bug: `gnolang/gno` ships an official
 oracle-building framework, `p/demo/gnorkle` — see the intro section above
 for why Clarion still differs from it (no off-chain agent required, and
 nothing built on gnorkle for price/randomness is deployed anywhere live).
+
+## Two real bugs no local test caught — why `beacon` is deployed at `/v3`
+
+`gno test` passing and a real chain agreeing are not the same claim.
+`r/clarion/beacon`'s bonded pool (`pool.gno`) passed every local test on
+its first two deploys (`/beacon` with no version, then `/beacon/v2`) and
+still failed the moment a real second wallet called `JoinRound` against
+it on Onyx. Both bugs are in `chain/banker`'s `BankerTypeOriginSend`
+path, and both are now fixed and locally test-covered (see
+`pool_test.gno`'s `TestJoinRoundTwoRealParticipants`), but realms are
+immutable once deployed — the fix could only ship at a new path, which
+is why `beacon`'s live path is `/v3`, not `/beacon`. `/beacon` and
+`/beacon/v2` are still live on-chain (nothing can un-deploy them) but
+unlinked everywhere in this repo and the dashboard; `demo/dice` moved to
+`/v3` alongside it purely because it imports beacon's path directly.
+
+1. **Reading a payment is not the same as banker-observing it.** `GetCoin`
+   on an `OriginSend` banker tells you how much was sent, but the chain's
+   own stranded-funds guard (`gno.land/pkg/sdk/vm/keeper.go`'s
+   `OriginSendObserved` check) only clears once something calls
+   `SendCoins` on that banker — `chain/banker`'s `X_bankerSendCoins` is
+   the only code path that marks it observed, and `X_bankerGetCoin`
+   never does. `JoinRound` only ever called `GetCoin`, so every real
+   `-send` to it reverted with `UnobservedSendError`, "which never read
+   the send-envelope" — even though it manifestly had. Fixed with a
+   same-address `SendCoins` self-transfer purely to trip that check.
+2. **`GetCoin` on `BankerTypeOriginSend` returns the realm's whole
+   balance, not this message's own envelope — on real Onyx, not only in
+   `gnovm/tests/stdlibs`'s local mock.** The doc comment this scaffold
+   shipped with claimed otherwise. A second real joiner's `GetCoin` saw
+   the first joiner's still-held bond too, and would have recorded it as
+   their own. Fixed with `escrowed`, a package-level running baseline;
+   see `pool.gno`'s comment on it for the exact mechanism.
+
+Bug 2 is the more interesting one to say out loud in the demo video: it
+is not a Clarion-specific mistake so much as evidence that
+`BankerTypeOriginSend`'s "scoped to this message" framing in its own doc
+comment does not hold the way it reads, on the version of `gno.land`
+Onyx is running. Any other contract bonding funds per-call through this
+exact banker type, on this exact version, inherits the same bug unless
+it also tracks its own baseline.
 
 ## Running it
 

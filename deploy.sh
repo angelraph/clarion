@@ -3,19 +3,20 @@ set -e
 export PATH="$HOME/.gno/bin:$PATH"
 
 KEY="clarion-deployer"
+PASS="clarion-dev-2026"
 CHAINID="onyx-1"
 REMOTE="https://rpc.onyx.testnets.gno.land:443"
-ADDR="g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t"
+ADDR="g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0"
 ROOT="/mnt/c/Users/Admin/Desktop/Taven/clearcast"
 
 deploy() {
   local pkgpath="$1"
   local pkgdir="$2"
   echo "=== deploying $pkgpath ==="
-  printf "\n" | gnokey maketx addpkg \
+  printf '%s\n' "$PASS" | gnokey maketx addpkg \
     -pkgpath "$pkgpath" \
     -pkgdir "$pkgdir" \
-    -gas-fee 10000000ugnot -gas-wanted 50000000 \
+    -gas-fee 3000000ugnot -gas-wanted 50000000 \
     -chainid "$CHAINID" -remote "$REMOTE" \
     -insecure-password-stdin \
     -broadcast \

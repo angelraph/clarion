@@ -20,7 +20,7 @@ import (
 // only a real deployment (or a consumer realm's own test, calling in from
 // a genuinely different package) can exercise end to end.
 func TestSubmitAndGetPrice(cur realm, t *testing.T) {
-	self := chain.PackageAddress("gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clarion/oracle")
+	self := chain.PackageAddress("gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/oracle")
 
 	admin = self
 	RegisterAttester(cross(cur), self)

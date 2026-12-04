@@ -19,7 +19,7 @@ export async function fetchOverview(): Promise<NetworkOverview> {
     safeQuery(() => queryRender(REALMS.beacon)),
     safeQuery(() => queryRender(REALMS.oracle)),
     safeQuery(() => queryRender(REALMS.registry)),
-    safeQuery(() => queryBalance("g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t")),
+    safeQuery(() => queryBalance("g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0")),
   ]);
 
   const reachable = beaconMd !== null || oracleMd !== null || registryMd !== null;

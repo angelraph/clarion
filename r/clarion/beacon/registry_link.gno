@@ -1,6 +1,6 @@
 package beacon
 
-import "gno.land/r/g14ypwxsv5m6q72a4jsyw6zf3wd6fe4pj0r3l86t/clarion/registry"
+import "gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/registry"
 
 // recordUsage logs a successful Fulfill against the registry's adoption
 // leaderboard. This is the only line that couples beacon to registry, so
