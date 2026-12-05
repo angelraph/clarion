@@ -68,9 +68,12 @@ export async function queryRender(pkgPath: string, path = ""): Promise<string> {
   return abciQuery("vm/qrender", `${pkgPath}:${path}`);
 }
 
-/** Evaluates a read-only expression against a realm, e.g. `GetPrice("GNOT/USD")`. */
+/** Evaluates a read-only expression against a realm, e.g. `GetPrice("GNOT/USD")`.
+ * vm/qeval's `data` is the package path and the call joined by a dot, not a
+ * newline — confirmed against the live RPC; gnokey's own `-data "pkg.Expr()"`
+ * CLI calls use the same join, which is how this got caught. */
 export async function queryEval(pkgPath: string, expr: string): Promise<string> {
-  return abciQuery("vm/qeval", `${pkgPath}\n${expr}`);
+  return abciQuery("vm/qeval", `${pkgPath}.${expr}`);
 }
 
 /** Raw ugnot balance for an address, as a string (empty if unfunded/unknown). */

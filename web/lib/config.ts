@@ -8,16 +8,17 @@ const BASE = `gno.land/r/${DEPLOYER_ADDRESS}/clarion`;
 
 export const REALMS = {
   registry: `${BASE}/registry`,
-  // beacon and dice point at /v3: the first beacon deploy's bonded pool
-  // had two real on-chain-only bugs (see pool.gno's own comments and the
-  // README's "What's been verified" section) that no local test caught
-  // until a real two-wallet round was run against Onyx. Realms are
-  // immutable once deployed, so the fix lives at a new path rather than
-  // overwriting the old one. v1 and v2 are left live and unlinked, kept
-  // only as part of the deploy history.
-  beacon: `${BASE}/beacon/v3`,
-  oracle: `${BASE}/oracle`,
-  dice: `${BASE}/demo/dice/v3`,
+  // beacon and dice point at /v4, oracle at /v2: v4 adds GetRequest and
+  // pool.gno's GetReveals, and oracle/v2 adds GetSubmissions — the getters
+  // the Proof Room page needs to recompute a result client-side instead of
+  // trusting it (see web/lib/verify.ts). Realms are immutable once
+  // deployed, so each addition lives at a new path. v1/v2/v3 (beacon) and
+  // v1 (oracle) are left live and unlinked, kept only as deploy history —
+  // v3 in particular is where the two real on-chain-only bonded-pool bugs
+  // got fixed (see pool.gno's own comments and the README).
+  beacon: `${BASE}/beacon/v4`,
+  oracle: `${BASE}/oracle/v2`,
+  dice: `${BASE}/demo/dice/v4`,
   resolver: `${BASE}/demo/resolver`,
 };
 

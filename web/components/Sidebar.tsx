@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/overview", label: "Overview", icon: "◳" },
   { href: "/oracle", label: "Price Oracle", icon: "◉" },
   { href: "/beacon", label: "Randomness Beacon", icon: "◈" },
+  { href: "/verify", label: "Proof Room", icon: "✓" },
   { href: "/registry", label: "Registry", icon: "▤" },
   { href: "/attesters", label: "Attesters", icon: "◫" },
   { href: "/developers", label: "Developers", icon: "◆" },
