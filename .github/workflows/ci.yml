@@ -49,6 +49,6 @@ jobs:
         run: |
           git clone --depth 1 --branch v1.8.0 https://github.com/gnolang/gno.git "$HOME/.gno/src"
           cd "$HOME/.gno/src/gnovm" && GOBIN="$HOME/.gno/bin" go install ./cmd/gno
-      - run: sh run-checks.sh | tee checks.log
+      - run: sh scripts/run-checks.sh | tee checks.log
       - name: Fail on any lint or test failure
         run: grep -q 'ALL_DONE exit=0' checks.log

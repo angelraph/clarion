@@ -1,11 +1,12 @@
 #!/bin/sh
 # Deploys the Guaranteed Fairness generation to Onyx, in import order, then
 # allowlists the new realms in the registry so their usage is counted.
-# Key settings come from deploy.sh so they live in one place.
+#   scripts/deploy-v5.sh            everything
+#   scripts/deploy-v5.sh realms     just the realms
+#   scripts/deploy-v5.sh allowlist  just the registry calls
 set -e
-export PATH="$HOME/.gno/bin:$PATH"
-HERE="$(cd "$(dirname "$0")" && pwd)"
-eval "$(grep -E '^(KEY|PASS|CHAINID|REMOTE|ADDR)=' "$HERE/deploy.sh" | sed 's/\r$//')"
+. "$(dirname "$0")/env.sh"
+need_pass
 BASE="gno.land/r/${ADDR}/clarion"
 
 deploy() {
@@ -31,10 +32,10 @@ call() {
 step="${1:-all}"
 
 if [ "$step" = all ] || [ "$step" = realms ]; then
-  deploy "$BASE/beacon/v5" "$HERE/r/clarion/beacon_v5"
-  deploy "$BASE/oracle/v3" "$HERE/r/clarion/oracle_v3"
-  deploy "$BASE/settle" "$HERE/r/clarion/settle"
-  deploy "$BASE/audit" "$HERE/r/clarion/audit"
+  deploy "$BASE/beacon/v5" "$ROOT/r/clarion/beacon_v5"
+  deploy "$BASE/oracle/v3" "$ROOT/r/clarion/oracle_v3"
+  deploy "$BASE/settle" "$ROOT/r/clarion/settle"
+  deploy "$BASE/audit" "$ROOT/r/clarion/audit"
 fi
 
 if [ "$step" = all ] || [ "$step" = allowlist ]; then

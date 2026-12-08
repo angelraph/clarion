@@ -10,6 +10,8 @@ Almost every interesting app on a chain needs something the chain can't make on 
 - **Network:** Gno.land Onyx testnet (`onyx-1`)
 - **Namespace:** `gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/...`
 
+[![Clarion landing page](media/landing.png)](https://clarion-ochre.vercel.app)
+
 ## Check it before you read further
 
 You don't have to take this README's word for anything. Open any of these and your browser pulls the raw inputs from Onyx and recomputes the result on your machine:
@@ -164,23 +166,34 @@ r/clarion/
   demo/           example consumer realms (dice, resolver)
 mcp/              MCP server for AI agents
 web/              Next.js site
+scripts/          deploy scripts (password from CLARION_KEY_PASS) and run-checks.sh
+media/            screenshots used in the docs
 ```
 
 ## Running the checks
 
 ```
-./run-checks.sh      # gno lint + gno test for every package and realm
-cd mcp && npm test   # MCP server tests
+scripts/run-checks.sh   # gno lint + gno test for every package and realm
+cd mcp && npm test      # MCP server tests
 cd web && npm run build
 ```
 
-`run-checks.sh` first downloads FairDrop's and Tavern21's realms from the Onyx RPC, because `r/clarion/audit` imports their deployed code. Current counts: beacon v5 has 13 tests, oracle v3 has 10, audit has 8, settle has 2, and the MCP server has 11.
+72 gno tests and 11 MCP tests, all passing, and CI runs them on every push. Beacon v5 has 13, oracle v3 has 10, audit has 8 and settle has 2.
 
-## Deploying
+## Documentation
 
-`deploy.sh` deploys the original realms. `deploy-v5.sh` deploys the current generation in import order (beacon v5, oracle v3, settle, audit), then adds beacon v5 and settle to the registry's allowlist so their usage gets counted. Both read the key name and chain settings from `deploy.sh`.
+| Document | Contents |
+|---|---|
+| [BEACON.md](BEACON.md) | Beacon v5: how a round works, why withholding never pays, the first real round |
+| [ORACLE.md](ORACLE.md) | Oracle v3 rules, the frozen-feed fix, and Settle |
+| [CERTIFIED.md](CERTIFIED.md) | Proof Room, the on-chain auditor, the Certified board, Attack Lab |
+| [SECURITY.md](SECURITY.md) | Threat model, defences with their tests, bugs a real chain caught |
+| [DEPLOY.md](DEPLOY.md) | Deploying the realms and the site, changing parameters, running checks |
+| [mcp/README.md](mcp/README.md) | Setting up the MCP server |
 
-If you deploy under your own namespace, update every `gnomod.toml` module path and every `gno.land/...` import together. They must match exactly.
+## License
+
+[MIT](LICENSE)
 
 ## What's next
 

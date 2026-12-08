@@ -2,7 +2,7 @@
 set -u
 export GNOROOT="$HOME/.gno/src"
 export PATH="$HOME/.gno/bin:$PATH"
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 
 # r/clarion/audit imports other teams' realms deployed on Onyx (FairDrop,
 # Tavern21). Fetch them from the Onyx RPC so lint and tests can resolve them.

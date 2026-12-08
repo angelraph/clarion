@@ -9,7 +9,7 @@ out/
 *.tsbuildinfo
 
 # Local scratch
-run-checks.sh.log
+checks.log
 
 # Vercel link
 .vercel
