@@ -2,15 +2,46 @@
 
 **Randomness and prices for Gno.land that you can check yourself.**
 
-Almost every interesting app on a chain needs something the chain can't make on its own: a random number nobody could rig, or a real-world price. Usually each project builds its own little version and asks users to trust it. Clarion tries to solve it once, properly, so other realms can just import it. Every result comes with its inputs, so anyone can redo the math and see whether it holds up.
+Almost every interesting app on a chain needs something the chain can't make on its own: a random number nobody could rig, or a real-world price. Usually each project builds its own little version and asks users to trust it. Clarion tries to solve it once, properly, so other realms can just import it. Every result comes with its inputs, so anyone can redo the maths and see whether it holds up. That includes results from other teams' projects.
 
-- **Live site:** https://clarion-ochre.vercel.app
-- **Demo video:** https://youtu.be/cOZoDU2F7sk
-- **Hackathon build page:** https://dorahacks.io/build/53637
-- **Network:** Gno.land Onyx testnet (`onyx-1`)
-- **Namespace:** `gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/...`
+[**Live site**](https://clarion-ochre.vercel.app) · [**Demo video**](https://youtu.be/cOZoDU2F7sk) · [**Proof Room**](https://clarion-ochre.vercel.app/verify) · [Attack Lab](https://clarion-ochre.vercel.app/attack) · [Certified](https://clarion-ochre.vercel.app/certified) · [Build page](https://dorahacks.io/build/53637) · [Security notes](SECURITY.md)
 
 [![Clarion landing page](media/landing.png)](https://clarion-ochre.vercel.app)
+
+*The landing page. Every number on it, from the block counter to the proofs in the ticker, is read live from the Onyx testnet.*
+
+Built for the **Gnome Tavern** hackathon on Gno.land.
+
+## At a glance
+
+| | |
+|---|---|
+| **Network** | Gno.land Onyx testnet (`onyx-1`) |
+| **Namespace** | `gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/...` |
+| **Current realms** | Beacon v5, Oracle v3, Settle, Audit, Registry |
+| **Randomness** | Bonded commit-reveal where the bond always exceeds the value at stake, so withholding a reveal is a guaranteed loss |
+| **Prices** | Permissionless staked attesters, stake-weighted median, quorum of 3, freshness window, slashing anyone can trigger |
+| **Cross-project audits** | FairDrop raffles and Tavern21 roulette rounds recomputed in the VM and in your browser: 7 of 7 audited rounds pass |
+| **Verification** | Every result re-checkable in the browser, on its own gnoweb page, by another realm (`VerifyReceipt`) and by AI agents (MCP) |
+| **Governance** | Parameter changes wait 600 blocks in public before they apply |
+| **Tests** | 72 gno tests and 11 MCP tests, all passing, run by CI on every push |
+| **License** | MIT |
+
+## Contents
+
+- [Check it before you read further](#check-it-before-you-read-further)
+- [Product tour](#product-tour)
+- [What's in it](#whats-in-it)
+- [How it works](#how-it-works)
+- [Using it from your realm](#using-it-from-your-realm)
+- [Verification](#verification)
+- [Build log](#build-log)
+- [Quickstart](#quickstart)
+- [Repository layout](#repository-layout)
+- [Documentation](#documentation)
+- [Credit where it's due](#credit-where-its-due)
+- [What's next](#whats-next)
+- [Risks](#risks)
 
 ## Check it before you read further
 
@@ -22,92 +53,47 @@ You don't have to take this README's word for anything. Open any of these and yo
 
 No wallet, no install, no gas. If the numbers didn't match, the page would say so.
 
+## Product tour
+
+**Proof Room.** Paste an ID and your browser redoes the maths: Clarion randomness, prices and market resolutions, plus FairDrop and Tavern21 results. Every check has a link that re-runs for whoever opens it.
+
+![Proof Room verifying beacon request #1](media/proof-room.png)
+
+**Attack Lab.** Try to bias a random number, move a price or tamper with a real result, and see what it costs you. Each outcome links to the Gno test proving the realm behaves the same way.
+
+![Attack Lab](media/attack-lab.png)
+
+**Clarion Certified.** Other teams' fair draws, audited twice: once in the Gno VM by `r/clarion/audit`, and again in your browser as the page loads.
+
+![Certified board](media/certified.png)
+
+**Dashboard.** Live beacon requests with their security margin, oracle feeds, attesters, the adoption registry and copy-paste snippets for developers.
+
+![Beacon dashboard](media/beacon.png)
+
 ## What's in it
 
-| Piece | Path | What it does |
-|---|---|---|
-| Beacon v5 | `r/clarion/beacon_v5` → `.../clarion/beacon/v5` | Bonded commit-reveal randomness that refuses to be cheap to cheat |
-| Oracle v3 | `r/clarion/oracle_v3` → `.../clarion/oracle/v3` | Prices from staked attesters, with slashing anyone can trigger |
-| Settle | `r/clarion/settle` → `.../clarion/settle` | One call to resolve a prediction market YES/NO from the oracle's history |
-| Audit | `r/clarion/audit` → `.../clarion/audit` | Recomputes other projects' fair draws inside the VM and records pass/fail |
-| Registry | `r/clarion/registry` → `.../clarion/registry` | Counts which realms actually use Clarion |
-| MCP server | `mcp/` | Lets AI agents verify a result before acting on it |
-| Website | `web/` | Dashboard, Proof Room, Certified board, Attack Lab |
+| Piece | Path | What it does | Details |
+|---|---|---|---|
+| Beacon v5 | `.../clarion/beacon/v5` | Bonded commit-reveal randomness that refuses to be cheap to cheat | [BEACON.md](BEACON.md) |
+| Oracle v3 | `.../clarion/oracle/v3` | Prices from staked attesters, with slashing anyone can trigger | [ORACLE.md](ORACLE.md) |
+| Settle | `.../clarion/settle` | One call to resolve a prediction market YES/NO from the oracle's history | [ORACLE.md](ORACLE.md#settle-one-call-to-resolve-a-market) |
+| Audit | `.../clarion/audit` | Recomputes other projects' fair draws inside the VM and records pass or fail | [CERTIFIED.md](CERTIFIED.md) |
+| Registry | `.../clarion/registry` | Counts which realms actually use Clarion | |
+| MCP server | `mcp/` | Lets AI agents verify a result before acting on it | [mcp/README.md](mcp/README.md) |
+| Website | `web/` | Dashboard, Proof Room, Certified board, Attack Lab | [DEPLOY.md](DEPLOY.md#website-vercel) |
 
-Older generations (`beacon/v1`–`v4`, `oracle`, `oracle/v2`) are still live on-chain because realms can't be un-deployed. The site still shows v4 as history, but new work should use the paths above.
+Older generations (`beacon/v1` to `v4`, `oracle`, `oracle/v2`) are still live on-chain because realms can't be removed. They're kept as history. New work should use the paths above.
 
-## The beacon: randomness that's expensive to bias
+## How it works
 
-Gno is deliberately deterministic. There's no block hash, no `crypto/rand`, nothing secret to pull from. So the randomness has to come from people.
+**Randomness.** Gno has no block hash and no `crypto/rand`, so the randomness has to come from people. A realm calls `Request(stakeAtRisk, minRevealers)`. Participants commit to a secret and bond more GNOT than the value at stake. They reveal, and the result is a hash of every secret. Anyone who commits and goes quiet loses their bond to the people who revealed. The last revealer can always walk away, as in every commit-reveal design, but here walking away always costs more than the result could be worth. Each result shows its security margin. [More in BEACON.md](BEACON.md).
 
-1. A realm calls `Request(stakeAtRisk, minRevealers)`. `stakeAtRisk` is how much value depends on the result, like the pot of a game.
-2. During the commit phase, participants call `Join` with a hash of a secret, and bond GNOT behind it. The bond has to be **more than `stakeAtRisk`**, and at least `MinBond` (1 GNOT).
-3. During the reveal phase, they reveal their secrets.
-4. After that, anyone calls `Fulfill`. The result is `sha256` over the domain string `clarion-v5|<id>` and every revealed secret, in address order, with length prefixes. If fewer than `minRevealers` showed up, the request fails cleanly instead of publishing a weak result.
+**Prices.** Anyone can attest by staking 10 GNOT. The realm stamps the block height, only samples from the last 900 blocks count, and nothing is published until 3 fresh attesters agree. The price is a stake-weighted median, so splitting stake across wallets gains nothing. A sample more than 10% from its peers can be slashed by anyone, who keeps half. Samples are judged against their peers, not the last price, so a real market move can't freeze the feed. [More in ORACLE.md](ORACLE.md).
 
-Anyone who commits and then goes quiet loses their bond to the people who revealed. That's the core idea: commit-reveal always lets the last revealer walk away if they don't like the outcome, and every project in this space admits it. Clarion doesn't just admit it, it prices it. Walking away always costs more than the result could be worth, so it never pays. Each result shows its security margin, the cheapest attack cost next to the value at stake.
+**Audits.** `r/clarion/audit` imports FairDrop's and Tavern21's deployed code and re-runs their draws in the VM with each project's own published rules. A project stays Certified only while every audited round passes. [More in CERTIFIED.md](CERTIFIED.md).
 
-A few more things:
-
-- `Recheck(id)` lets anyone ask the realm to re-verify a result on-chain, and it keeps a public count.
-- `VerifyReceipt(id, result)` lets another realm check a Clarion result inside its own code.
-- `GetRequest` and `GetReveals` return everything needed to recompute a result off-chain.
-- Phase lengths, minimum revealers and minimum bond can only change through a public timelock: `ProposeParams`, then 600 blocks of waiting, then `ExecuteParams`. The admin can't change the rules mid-game.
-
-**The first real round on v5** ran on Dec 8, 2026: request #1, opened at block 1704045. Two separate wallets each bonded 1 GNOT, both revealed, it was fulfilled at block 1704174, and one of the wallets then re-checked it on-chain with `Recheck`. The browser recomputed it byte for byte, and `audit.Audit("clarion-beacon", 1)` passed in the VM.
-
-## The oracle: prices with skin in the game
-
-- **Anyone can attest** by staking at least `MinStake` (10 GNOT). No admin allowlist.
-- **The realm stamps the block height** on every sample. Attesters can't backdate anything.
-- **Fresh samples only.** A sample older than `FreshBlocks` (900, about an hour on Onyx) doesn't count.
-- **Quorum first.** No price is published until at least `Quorum` (3) fresh attesters agree. Below that, `GetPrice` returns `ok = false`.
-- **Stake-weighted median.** Splitting stake across many wallets gains nothing, and every extra wallet is one more thing that can be slashed.
-- **Slashing anyone can trigger.** If a sample ends up more than 10% from the stake-weighted median of its peers, anyone can call `Slash` and keep half the liar's stake. Slashing only opens after the whole freshness window has passed, so the other attesters had time to report a real market move. Being early on a real move is never punished.
-- **History.** `GetPriceAt(symbol, height)` returns the price as it stood at any past block, which is what Settle uses.
-- `SecurityMargin(symbol)` publishes how much stake it would take to move each feed, and how much a proven lie costs.
-- Unbonding takes 2000 blocks, longer than any slashing window, so nobody can lie and run.
-
-The old oracle rejected any price more than 5% away from the current one. That meant a real 6% market move could freeze the feed forever. v3 fixes it by judging each sample against its peers, not against the last published price.
-
-## Settle: resolving prediction markets
-
-```go
-import "gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/settle"
-
-// Did GNOT close above $1.20 at block 1,710,000?
-yes, price, id := settle.Resolve(cross(cur), "GNOT/USD", 120_000_000, 1710000)
-```
-
-The first answer for a question is final and stored. Anyone can verify it later in the Proof Room against the oracle's own history. There were more than seven prediction markets in this hackathon, each with its own resolution logic. This is meant to be the five lines they don't have to write.
-
-## Audit and Clarion Certified
-
-`r/clarion/audit` imports FairDrop's and Tavern21's deployed code from Onyx and re-runs their draws inside the Gno VM, using each project's own published rules:
-
-```
-Audit("fairdrop", 1)        → pass: 3 seals, seed and 3 winner(s) recomputed
-Audit("tavern21", 5)        → pass
-Audit("clarion-beacon", 1)  → pass: result recomputed from its reveals
-```
-
-Each verdict is stored with the block and who asked. A project stays Certified only while every audited round passes. The site's Certified page does the same check in your browser as the page loads, so you get two independent checks: one in the VM, one on your machine.
-
-## Attack Lab
-
-https://clarion-ochre.vercel.app/attack
-
-This page is for trying to cheat. Withhold a reveal, collude with other joiners, split stake into sybil wallets, push a fake price, or tamper with a real FairDrop or Tavern21 result. The first two panels run Clarion's exact rules in the browser, and each outcome links to the Gno test that proves the realm does the same. The third panel is fully live against chain data.
-
-## MCP server: agents check, they don't trust
-
-`mcp/` is a zero-dependency MCP server with three read-only tools:
-
-- `verify_randomness`
-- `get_verified_price`
-- `verify_settlement`
-
-Each one pulls the raw inputs from Onyx, recomputes the result locally, and returns `verified`, `safe_to_act`, and a step-by-step explanation. An agent about to pay out a raffle or settle a bet can check the number first. It never asks for keys. See [mcp/README.md](mcp/README.md) for setup.
+**Agents.** The MCP server's three read-only tools, `verify_randomness`, `get_verified_price` and `verify_settlement`, recompute a result locally and return `verified`, `safe_to_act` and the steps. An agent about to pay out a raffle can check the number first. [More in mcp/README.md](mcp/README.md).
 
 ## Using it from your realm
 
@@ -126,74 +112,99 @@ import oracle "gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/oracl
 price, attesters, ok := oracle.GetPrice("GNOT/USD") // ok is false below quorum
 ```
 
+```go
+import "gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/settle"
+
+// Did GNOT close above $1.20 at block 1,710,000?
+yes, price, id := settle.Resolve(cross(cur), "GNOT/USD", 120_000_000, 1710000)
+```
+
 There's no SDK, no relayer and no API key. Reads are free.
 
-## The honest threat model
+## Verification
 
-These are stated up front so nobody has to dig for them:
+| Check | Result |
+|---|---|
+| Gno tests | 72 pass across every package and realm: beacon v5 13, oracle v3 10, audit 8, settle 2, plus the shared packages and earlier versions |
+| Gno lint | clean on every package and realm |
+| MCP server | 11 / 11 pass |
+| Web app | eslint and TypeScript clean, production build passes |
+| CI | all of the above on every push and pull request ([workflow](.github/workflows/ci.yml)) |
+| First live v5 round | request #1: two wallets bonded and revealed, fulfilled at block 1704174, recomputed byte for byte in the browser, `Recheck` on-chain, `Audit("clarion-beacon", 1)` passed |
+| Cross-project audits | FairDrop 2 / 2 and Tavern21 5 / 5 rounds pass, in the VM and in the browser |
+| Real-chain bugs | four found on Onyx that local tests missed, all fixed and written up in [SECURITY.md](SECURITY.md#bugs-that-only-a-real-chain-caught) |
 
-- **No chain entropy.** All unpredictability comes from the bonded participants. A request needs at least two revealers, and a single participant could pick their own result. Bigger `minRevealers` means more people would have to collude.
-- **Collusion is expensive, not impossible.** If every joiner in a round colludes, they control the result. If an attacker holds more oracle stake than every honest attester combined, they can move the price. The security margin on every result and feed tells you exactly what that would cost.
-- **The admin can still propose parameter changes**, but only through the 600-block public timelock, so everyone sees them coming.
-- **Testnet.** Onyx test GNOT has no value and the chain can reset.
+This is an internal review, not a professional third-party audit.
 
-## Credit where it's due
+## Build log
 
-- **Tavern21** (github.com/Syntessa/tavern-21) shipped roulette and blackjack with a reusable fairness package and browser-verifiable proofs. It's a polished project, and its published scheme is what makes Clarion's Tavern21 audit possible.
-- **FairDrop** (github.com/dorithesky/gno-fairdrop) built a commit-reveal raffle engine as an importable package, with an offline re-verifier. The same goes for its audit.
-- **Prism** did careful work on freshness windows and overflow-safe medians in its price feed. Clarion's oracle v3 took that bar seriously.
-- **gnorkle** (`p/demo/gnorkle` in gnolang/gno) is the official oracle framework. It needs you to run your own off-chain agent, and nothing built on it for prices or randomness was live. Clarion is a different trade-off: fully on-chain, ready to call today.
+| Date | Milestone |
+|---|---|
+| 2026-11-30 | First beacon and oracle realms, shared packages and tests |
+| 2026-12-01 | Deployed to Onyx; dashboard and landing page |
+| 2026-12-02 | Renamed from Clearcast to Clarion |
+| 2026-12-04 | New deployer wallet; two bonded-pool bugs found on the real chain and fixed |
+| 2026-12-05 | Proof Room: client-side verification of beacon and oracle results |
+| 2026-12-08 | Beacon v5, oracle v3, Settle, Audit, Attack Lab, Certified and the MCP server deployed; first live v5 round; site redesign; CI |
 
-## Bugs that only a real chain caught
+## Quickstart
 
-Local tests passing and a real chain agreeing are two different claims. These turned up on Onyx, and they're why some paths have version numbers:
+Requirements: `gno` v1.8.0 and Node 24+.
 
-1. **A payment has to be "observed", not just read.** Calling `GetCoin` on a `BankerTypeOriginSend` banker shows how much was sent. The chain's stranded-funds guard only clears once something calls `SendCoins` on that banker, though. Every real bonded join reverted until the realm started doing a tiny self-transfer. (Fixed in beacon v3, kept in v5's `takeDeposit`.)
-2. **`GetCoin` returns the realm's whole balance, not this message's deposit.** A second joiner would have been credited with the first joiner's bond. The realms now track an `escrowed` baseline. Any contract bonding funds through this banker type on this version of gno.land needs the same fix.
-3. **`GetPriceAt` was off by one block.** `avl.ReverseIterate`'s end bound is inclusive, so asking for the price "at block N" could pick up a sample from block N+1. Caught while testing Settle, fixed before deploy, and covered by `TestGetPriceAtIgnoresLaterBlocks`.
-4. **5-block phases were too short.** Onyx averages about 3.9 seconds a block, so a 5-block commit window closed before a second wallet could join. The timelock was used for exactly what it's for: v5's phases went to 60 blocks through `ProposeParams` and `ExecuteParams`.
+```sh
+git clone https://github.com/angelraph/clarion.git
+cd clarion
 
-## Repo layout
+scripts/run-checks.sh                 # gno lint + tests for every package and realm
+cd mcp && npm test && cd ..           # MCP server
+cd web && npm install && npm run dev  # site at http://localhost:3000
+```
+
+Read a result straight from the chain, no tools needed beyond `curl`:
+
+```sh
+curl -s https://rpc.onyx.testnets.gno.land:443 -d '{"jsonrpc":"2.0","id":1,"method":"abci_query","params":{"path":"vm/qeval","data":"'$(printf 'gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/beacon/v5.GetRequest(1)' | base64 -w0)'"}}' \
+  | jq -r .result.response.ResponseBase.Data | base64 -d
+# ("1704045|1704105|1704165||fulfilled|bef7f47d…eb552|0|1000000|2|2|2|1000000|1" string)
+```
+
+Deploying the realms and the site is covered in [DEPLOY.md](DEPLOY.md).
+
+## Repository layout
 
 ```
-p/clarion/        pure, stateless packages (beacon math, feed math, shared types)
+p/clarion/          pure, stateless packages (beacon maths, feed maths, shared types)
 r/clarion/
-  beacon_v5/      current beacon (+ beacon, beacon_v2..v4 kept as history)
-  oracle_v3/      current oracle (+ oracle, oracle_v2 kept as history)
-  settle/         prediction-market resolution
-  audit/          cross-project fairness auditor
-  registry/       adoption counter
-  demo/           example consumer realms (dice, resolver)
-mcp/              MCP server for AI agents
-web/              Next.js site
-scripts/          deploy scripts (password from CLARION_KEY_PASS) and run-checks.sh
-media/            screenshots used in the docs
+  beacon_v5/        current beacon (beacon, beacon_v2..v4 kept as history)
+  oracle_v3/        current oracle (oracle, oracle_v2 kept as history)
+  settle/           prediction-market resolution
+  audit/            cross-project fairness auditor
+  registry/         adoption counter
+  demo/             example consumer realms (dice, resolver)
+mcp/                MCP server for AI agents
+web/                Next.js site: landing, dashboard, Proof Room, Attack Lab, Certified
+scripts/            deploy scripts (password from CLARION_KEY_PASS) and run-checks.sh
+media/              screenshots used in the docs
+.github/workflows/  CI
 ```
-
-## Running the checks
-
-```
-scripts/run-checks.sh   # gno lint + gno test for every package and realm
-cd mcp && npm test      # MCP server tests
-cd web && npm run build
-```
-
-72 gno tests and 11 MCP tests, all passing, and CI runs them on every push. Beacon v5 has 13, oracle v3 has 10, audit has 8 and settle has 2.
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [BEACON.md](BEACON.md) | Beacon v5: how a round works, why withholding never pays, the first real round |
-| [ORACLE.md](ORACLE.md) | Oracle v3 rules, the frozen-feed fix, and Settle |
-| [CERTIFIED.md](CERTIFIED.md) | Proof Room, the on-chain auditor, the Certified board, Attack Lab |
-| [SECURITY.md](SECURITY.md) | Threat model, defences with their tests, bugs a real chain caught |
-| [DEPLOY.md](DEPLOY.md) | Deploying the realms and the site, changing parameters, running checks |
-| [mcp/README.md](mcp/README.md) | Setting up the MCP server |
+| [BEACON.md](BEACON.md) | Beacon v5: how a round works, why withholding never pays, every call, the first real round |
+| [ORACLE.md](ORACLE.md) | Oracle v3 rules, the frozen-feed fix, reading prices, and Settle |
+| [CERTIFIED.md](CERTIFIED.md) | The Proof Room, the on-chain auditor, the Certified board and the Attack Lab |
+| [SECURITY.md](SECURITY.md) | Threat model, each defence with its test, bugs a real chain caught, reporting |
+| [DEPLOY.md](DEPLOY.md) | Deploying the realms and the site, changing parameters, running the checks |
+| [mcp/README.md](mcp/README.md) | Setting up the MCP server for an AI agent |
 
-## License
+## Credit where it's due
 
-[MIT](LICENSE)
+- **Tavern21** ([github.com/Syntessa/tavern-21](https://github.com/Syntessa/tavern-21)) shipped roulette and blackjack with a reusable fairness package and browser-verifiable proofs. Its published scheme is what makes Clarion's Tavern21 audit possible.
+- **FairDrop** ([github.com/dorithesky/gno-fairdrop](https://github.com/dorithesky/gno-fairdrop)) built a commit-reveal raffle engine as an importable package, with an offline re-verifier. The same goes for its audit.
+- **Prism** did careful work on freshness windows and overflow-safe medians in its price feed. Oracle v3 took that bar seriously.
+- **gnorkle** (`p/demo/gnorkle` in gnolang/gno) is the official oracle framework. It needs you to run your own off-chain agent. Clarion is a different trade-off: fully on-chain and ready to call today.
 
 ## What's next
 
@@ -201,3 +212,11 @@ cd web && npm run build
 - Seed a live GNOT/USD feed on oracle v3 with independent attesters.
 - Look at a VDF or a validator-level commitment as a stronger baseline than participant randomness, if Gno ever exposes a primitive for it.
 - Move parameter proposals from a single admin to GovDAO-style voting, keeping the timelock.
+
+## Risks
+
+Everything runs on the Onyx testnet: test GNOT has no value and the chain can reset. All randomness comes from bonded participants, so if every joiner in a round colludes they control the result, and anyone holding more oracle stake than every honest attester combined can move a price. The security margin on each result and feed says what that would cost. The admin can propose parameter changes, but only through a 600-block public timelock. Nothing here is financial advice.
+
+## License
+
+[MIT](LICENSE)
