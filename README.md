@@ -197,6 +197,7 @@ media/              screenshots used in the docs
 | [CERTIFIED.md](CERTIFIED.md) | The Proof Room, the on-chain auditor, the Certified board and the Attack Lab |
 | [SECURITY.md](SECURITY.md) | Threat model, each defence with its test, bugs a real chain caught, reporting |
 | [DEPLOY.md](DEPLOY.md) | Deploying the realms and the site, changing parameters, running the checks |
+| [SUBMISSION.md](SUBMISSION.md) | The Gnome Tavern hackathon submission text |
 | [mcp/README.md](mcp/README.md) | Setting up the MCP server for an AI agent |
 
 ## Credit where it's due
