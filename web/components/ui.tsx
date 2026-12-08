@@ -21,8 +21,8 @@ export function StatCard({
       : "text-[var(--foreground)]";
   return (
     <div className="card p-5">
-      <div className="text-xs uppercase tracking-wide text-[var(--muted)]">{label}</div>
-      <div className={`mt-2 text-2xl font-semibold ${toneClass}`}>{value}</div>
+      <div className="eyebrow">{label}</div>
+      <div className={`mt-3 text-[26px] font-medium tight ${toneClass}`}>{value}</div>
       {sub && <div className="mt-1 text-xs text-[var(--muted)]">{sub}</div>}
     </div>
   );
@@ -31,7 +31,7 @@ export function StatCard({
 export function StatusPill({ status }: { status: string }) {
   const s = status.toLowerCase();
   const isGood = s === "fulfilled" || s === "stable" || s === "active" || s === "live";
-  const isWarn = s === "pending" || s === "unknown";
+  const isWarn = s === "pending" || s === "unknown" || s === "commit" || s === "reveal" || s === "ready";
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs ${
@@ -71,7 +71,7 @@ export function Table({
     <div className="scrollbar-thin overflow-x-auto">
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-[var(--border)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
+          <tr className="mono border-b border-[var(--border)] text-left text-[10.5px] uppercase tracking-[0.12em] text-[var(--dim)]">
             {columns.map((c, i) => (
               <th key={i} className="px-4 py-2.5 font-medium">
                 {c}
@@ -86,7 +86,7 @@ export function Table({
 }
 
 export function Tr({ children }: { children: ReactNode }) {
-  return <tr className="border-b border-[var(--border)]/60 last:border-0">{children}</tr>;
+  return <tr className="border-b border-[var(--border)]/60 transition-colors last:border-0 hover:bg-white/[0.02]">{children}</tr>;
 }
 
 export function Td({
@@ -127,14 +127,10 @@ export function SectionHeading({
   body?: string;
 }) {
   return (
-    <div className="mb-8">
-      {eyebrow && (
-        <div className="mb-2 text-xs font-medium uppercase tracking-widest text-[var(--accent-cyan)]">
-          {eyebrow}
-        </div>
-      )}
-      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>
-      {body && <p className="mt-3 max-w-2xl text-[var(--muted)]">{body}</p>}
+    <div className="mb-10">
+      {eyebrow && <div className="eyebrow mb-4">{eyebrow}</div>}
+      <h1 className="font-display text-[40px] md:text-[54px]">{title}</h1>
+      {body && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[var(--dim)]">{body}</p>}
     </div>
   );
 }
@@ -177,9 +173,9 @@ export function FilterChip({
 
 export function TestnetBanner() {
   return (
-    <div className="border-b border-[var(--warn)]/20 bg-[var(--warn)]/5 px-5 py-2 text-center text-xs text-[var(--warn)]">
-      Onyx testnet — every figure on this page is live, but test-GNOT has no
-      real value and the chain can reset at any time.
+    <div className="mono border-b border-[var(--border)] px-8 py-2 text-[11px] text-[var(--dim)]">
+      <span className="text-[var(--warn)]">●</span> Onyx testnet · every figure here is live, but test GNOT has no value
+      and the chain can reset.
     </div>
   );
 }

@@ -34,8 +34,26 @@ type AbciResponse = {
   error?: { message?: string };
 };
 
+// Endpoints tried in order. A flaky RPC gets one retry before a page
+// reports the chain as unreachable.
+const RPC_ENDPOINTS = [ONYX_RPC, ONYX_RPC];
+
 async function abciQuery(path: string, data: string): Promise<string> {
-  const res = await fetch(ONYX_RPC, {
+  let lastErr: unknown;
+  for (const rpc of RPC_ENDPOINTS) {
+    try {
+      return await abciQueryOnce(rpc, path, data);
+    } catch (err) {
+      // A VM error (missing realm, bad id) is a real answer: don't retry it.
+      if (err instanceof Error && err.message.startsWith("vm:")) throw err;
+      lastErr = err;
+    }
+  }
+  throw lastErr;
+}
+
+async function abciQueryOnce(rpc: string, path: string, data: string): Promise<string> {
+  const res = await fetch(rpc, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -55,7 +73,7 @@ async function abciQuery(path: string, data: string): Promise<string> {
   }
   const base = json.result?.response?.ResponseBase;
   if (base?.Error) {
-    throw new Error(base.Log || "gno vm error");
+    throw new Error("vm: " + (base.Log || "gno vm error"));
   }
   if (!base?.Data) {
     return "";

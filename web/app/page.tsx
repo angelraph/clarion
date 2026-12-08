@@ -1,28 +1,27 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import HeroVisual from "@/components/HeroVisual";
+import HeroCanvas from "@/components/landing/HeroCanvas";
 import HeroContent from "@/components/HeroContent";
-import HeroLivePanel from "@/components/HeroLivePanel";
-import HeroLivePanelClient from "@/components/HeroLivePanelClient";
+import ProofTicker from "@/components/landing/ProofTicker";
+import Marquee from "@/components/landing/Marquee";
+import HowItWorks from "@/components/landing/HowItWorks";
+import Bento from "@/components/landing/Bento";
+import TamperToy from "@/components/landing/TamperToy";
 import StatCounter from "@/components/StatCounter";
 import Reveal from "@/components/Reveal";
 import { fetchSummaryStats } from "@/lib/stats";
 import { REALMS } from "@/lib/config";
 
 async function LiveStats() {
-  // Deferred to request time: this is a live chain read, never cached, and
-  // it must not hold back the static shell (hero, pillars, CTA) above it.
+  // A live chain read at request time; it must not hold back the static shell.
   await connection();
   const stats = await fetchSummaryStats();
   return (
     <>
       <StatCounter value={stats.beaconRequests} label="randomness requests settled" />
       <StatCounter value={stats.oracleFeeds} label="live price feeds" />
-      <StatCounter
-        value={stats.registeredConsumers}
-        label="realms building on Clarion"
-      />
+      <StatCounter value={stats.registeredConsumers} label="realms building on Clarion" />
     </>
   );
 }
@@ -37,191 +36,162 @@ function StatsFallback() {
   );
 }
 
+/** Two-tone heading: the claim in white, the explanation in grey. */
+function Title({ eyebrow, lead, rest }: { eyebrow: string; lead: string; rest: string }) {
+  return (
+    <Reveal>
+      <div className="mb-12 max-w-4xl">
+        <div className="eyebrow mb-4">{eyebrow}</div>
+        <h2 className="text-[28px] font-medium leading-[1.15] tight md:text-[38px]">
+          {lead} <span className="text-[var(--dim)]">{rest}</span>
+        </h2>
+      </div>
+    </Reveal>
+  );
+}
+
+const SETTLE_SNIPPET = `import "${REALMS.settle}"
+
+// Did GNOT close above $1.20 at block 1,710,000?
+yes, price, _ := settle.Resolve(cross(cur),
+    "GNOT/USD", 120_000_000, 1710000)`;
+
+const BEACON_SNIPPET = `import beacon "${REALMS.beaconV5}"
+
+// 3 GNOT rides on this roll; ask for 2+ revealers.
+id, _, _ := beacon.Request(cross(cur), 3_000_000, 2)
+// ...later, once it's fulfilled:
+seed, ok := beacon.GetRandomness(id)`;
+
 export default function Home() {
   return (
-    <div>
-      {/* Hero — split layout: copy left, live data panel right (Pyth
-          Network's own marketing page uses exactly this split, not a
-          centered stack) */}
-      <section className="relative flex min-h-[86vh] items-center overflow-hidden px-5 py-20">
-        <HeroVisual />
-        <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-          <HeroContent />
-          <div className="flex justify-center lg:justify-end">
-            <Suspense
-              fallback={
-                <HeroLivePanelClient
-                  latestId={null}
-                  latestStatus={null}
-                  symbol={null}
-                  price={null}
-                />
-              }
-            >
-              <HeroLivePanel />
-            </Suspense>
-          </div>
-        </div>
+    <div className="overflow-x-clip">
+      {/* Hero */}
+      <section className="relative px-5 pb-10 pt-24 md:pt-32">
+        <HeroCanvas />
+        <HeroContent />
+        <Reveal delay={0.5} className="relative z-10 mx-auto mt-20 max-w-2xl">
+          <ProofTicker />
+        </Reveal>
+      </section>
+
+      <Marquee />
+
+      {/* How it works */}
+      <section className="mx-auto max-w-6xl px-5 py-28">
+        <Title
+          eyebrow="How it works"
+          lead="Four steps, all on chain."
+          rest="Nothing happens on a server you'd have to believe. Every input is stored, so every output can be redone."
+        />
+        <HowItWorks />
+      </section>
+
+      {/* Bento */}
+      <section className="mx-auto max-w-6xl px-5 pb-28">
+        <Title
+          eyebrow="What you get"
+          lead="Most oracles ask for trust."
+          rest="Clarion hands you the receipts, then puts money behind them."
+        />
+        <Bento />
+      </section>
+
+      {/* Tamper toy */}
+      <section className="mx-auto max-w-6xl px-5 pb-28">
+        <Title
+          eyebrow="Try it"
+          lead="Why a stored result can't be swapped."
+          rest="Edit the inputs below and watch the result fall apart."
+        />
+        <Reveal>
+          <TamperToy />
+        </Reveal>
       </section>
 
       {/* Live stats */}
-      <section className="border-y border-[var(--border)] bg-[var(--surface)]/40">
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-5 py-10 sm:grid-cols-3">
+      <section className="border-y border-[var(--border)]">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-[var(--border)] px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <Suspense fallback={<StatsFallback />}>
             <LiveStats />
           </Suspense>
         </div>
       </section>
 
-      {/* Three pillars */}
-      <section className="mx-auto max-w-6xl px-5 py-24">
-        <Reveal>
-          <div className="mb-14 max-w-xl">
-            <div className="mb-2 text-xs font-medium uppercase tracking-widest text-[var(--accent-cyan)]">
-              What it provides
+      {/* Honest limits */}
+      <section className="mx-auto max-w-6xl px-5 py-28">
+        <Title
+          eyebrow="The fine print, up front"
+          lead="Built with the limits stated."
+          rest="If a judge or an attacker can find it, it should already be on this page."
+        />
+        <div className="grid gap-4 md:grid-cols-2">
+          <Reveal>
+            <div className="card h-full p-7">
+              <div className="eyebrow mb-4 !text-[var(--good)]">Solved</div>
+              <ul className="space-y-3 text-[15px] leading-relaxed text-[var(--dim)]">
+                <li>Withholding a reveal always costs more than the value at stake, and the beacon enforces it.</li>
+                <li>Attesters stake to take part; a provably bad price can be slashed by anyone, who keeps the stake.</li>
+                <li>Prices expire by block height, and nothing publishes below a quorum.</li>
+                <li>Rule changes sit in a public timelock before they apply. No instant admin switch.</li>
+              </ul>
             </div>
-            <h2 className="text-3xl font-semibold tracking-tight">
-              Three primitives, one realm family
-            </h2>
-          </div>
-        </Reveal>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <div className="card h-full p-7">
+              <div className="eyebrow mb-4 !text-[var(--warn)]">Still open</div>
+              <ul className="space-y-3 text-[15px] leading-relaxed text-[var(--dim)]">
+                <li>Gno has no chain-level entropy. Unpredictability comes from the bonded pool, so a request needs at least two revealers.</li>
+                <li>Stake makes collusion expensive, not impossible. The security margin on each feed says exactly how expensive.</li>
+                <li>This runs on the Onyx testnet. Test GNOT has no value and the chain can reset.</li>
+              </ul>
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
-        <div className="grid gap-5 md:grid-cols-3">
+      {/* Builders */}
+      <section className="mx-auto max-w-6xl px-5 pb-28">
+        <Title eyebrow="For builders" lead="One import, one call." rest="No SDK, no relayer, no API key. It's just another Gno package." />
+        <div className="grid gap-4 md:grid-cols-2">
           {[
-            {
-              href: "/oracle",
-              title: "Price Oracle",
-              gradient: "linear-gradient(135deg, var(--accent-blue), var(--accent-cyan))",
-              points: [
-                "Multiple independent attesters per symbol",
-                "5% deviation band rejects outliers before they reach the median",
-                "Free read — GetPrice() costs a consumer nothing",
-              ],
-            },
-            {
-              href: "/beacon",
-              title: "Randomness Beacon",
-              gradient: "linear-gradient(135deg, var(--accent-violet), var(--accent-magenta))",
-              points: [
-                "Request now, fulfill once the block window passes",
-                "Every input is public — recompute any result yourself",
-                "Bonded commit-reveal pool adds real unpredictability",
-              ],
-            },
-            {
-              href: "/registry",
-              title: "Adoption Registry",
-              gradient: "linear-gradient(135deg, var(--accent-cyan), var(--accent-blue))",
-              points: [
-                "Logs every real call into the beacon or the oracle",
-                "Allowlist-gated — an unauthorized call is a silent no-op",
-                "A live leaderboard, not a claim in a README",
-              ],
-            },
-          ].map((card, i) => (
-            <Reveal key={card.href} delay={i * 0.08}>
-              <Link href={card.href} className="card group block h-full overflow-hidden">
-                <div
-                  className="relative h-28 overflow-hidden"
-                  style={{ background: card.gradient }}
-                >
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.25),transparent_60%)]" />
-                  <h3 className="absolute bottom-3 left-5 text-xl font-semibold text-white">
-                    {card.title}
-                  </h3>
+            { label: "Settle a prediction market", code: SETTLE_SNIPPET },
+            { label: "Roll fair randomness", code: BEACON_SNIPPET },
+          ].map((s, i) => (
+            <Reveal key={s.label} delay={i * 0.08}>
+              <div className="card h-full overflow-hidden">
+                <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3">
+                  <span className="eyebrow">{s.label}</span>
+                  <span className="mono text-[11px] text-[var(--dim)]">.gno</span>
                 </div>
-                <div className="p-5">
-                  <ul className="space-y-2 text-sm text-[var(--muted)]">
-                    {card.points.map((pt) => (
-                      <li key={pt} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--good)]" />
-                        {pt}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-4 text-sm text-[var(--accent-cyan)] opacity-0 transition-opacity group-hover:opacity-100">
-                    View live data →
-                  </div>
-                </div>
-              </Link>
+                <pre className="scrollbar-thin mono overflow-x-auto p-5 text-[12.5px] leading-relaxed text-[var(--foreground)]/90">{s.code}</pre>
+              </div>
             </Reveal>
           ))}
         </div>
-      </section>
-
-      {/* Why / honesty section */}
-      <section className="border-t border-[var(--border)] bg-[var(--surface)]/30">
-        <div className="mx-auto max-w-6xl px-5 py-24">
-          <Reveal>
-            <div className="mb-14 max-w-xl">
-              <div className="mb-2 text-xs font-medium uppercase tracking-widest text-[var(--accent-cyan)]">
-                Why it's different
-              </div>
-              <h2 className="text-3xl font-semibold tracking-tight">
-                Built with the limits stated, not hidden
-              </h2>
-            </div>
-          </Reveal>
-          <div className="grid gap-5 md:grid-cols-2">
-            <Reveal>
-              <div className="card p-6">
-                <h3 className="font-medium text-[var(--good)]">
-                  What's genuinely solved
-                </h3>
-                <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
-                  <li>— A composable request/fulfill interface any realm can call today</li>
-                  <li>— Outlier-resistant price aggregation across independent attesters</li>
-                  <li>— Zero off-chain infrastructure: no agent, no bot, no API key</li>
-                  <li>— A designation-forgery hole in the adoption registry, caught and fixed before shipping</li>
-                </ul>
-              </div>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <div className="card p-6">
-                <h3 className="font-medium text-[var(--warn)]">
-                  What's still an open problem
-                </h3>
-                <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
-                  <li>— Gno exposes no chain-level entropy source; real unpredictability comes from the bonded pool, not from block data alone</li>
-                  <li>— With zero pool participants, the baseline is liveness, not cryptographic randomness</li>
-                  <li>— Attester and admin roles are single-key in v1 — staking and slashing are the stated v2 step</li>
-                </ul>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* Developer CTA */}
-      <section className="mx-auto max-w-6xl px-5 py-24">
         <Reveal>
-          <div className="card grid gap-8 p-8 md:grid-cols-2 md:p-12">
-            <div>
-              <div className="mb-2 text-xs font-medium uppercase tracking-widest text-[var(--accent-cyan)]">
-                For builders
-              </div>
-              <h2 className="text-2xl font-semibold tracking-tight">
-                Call it directly from your own realm
-              </h2>
-              <p className="mt-3 text-sm text-[var(--muted)]">
-                No SDK, no off-chain relayer. Import the realm path and call
-                its exported functions like any other Gno package.
-              </p>
-              <Link
-                href="/developers"
-                className="mt-6 inline-block rounded-lg border border-[var(--border)] px-4 py-2 text-sm hover:bg-[var(--surface-raised)]"
-              >
-                Open Developer Hub →
-              </Link>
-            </div>
-            <pre className="scrollbar-thin mono overflow-x-auto rounded-lg bg-[var(--surface-raised)] p-4 text-[12.5px] leading-relaxed text-[var(--foreground)]/90">
-{`import "${REALMS.beacon}"
+          <div className="mt-6">
+            <Link href="/developers" className="btn-ghost">
+              Read the developer guide →
+            </Link>
+          </div>
+        </Reveal>
+      </section>
 
-func Roll(cur realm) uint64 {
-    id, _ := beacon.Request(cross(cur))
-    return id
-}`}
-            </pre>
+      {/* Final CTA */}
+      <section className="relative overflow-hidden border-t border-[var(--border)] px-5 py-32 text-center">
+        <div className="pointer-events-none absolute left-1/2 top-full h-[520px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(138,99,255,0.28),transparent)]" />
+        <Reveal>
+          <h2 className="font-display mx-auto max-w-3xl text-[48px] md:text-[80px]">
+            Stop trusting. <span className="italic text-white/45">Start checking.</span>
+          </h2>
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <Link href="/verify" className="btn-primary">
+              Verify a result →
+            </Link>
+            <Link href="/overview" className="btn-ghost">
+              Open the dashboard
+            </Link>
           </div>
         </Reveal>
       </section>

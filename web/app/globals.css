@@ -1,19 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #07080d;
-  --surface: #0e1017;
-  --surface-raised: #141722;
-  --border: #22263a;
-  --foreground: #e8eaf2;
-  --muted: #8991ac;
-  --accent-blue: #3b6bff;
-  --accent-violet: #7b4dff;
-  --accent-cyan: #33d6ff;
-  --accent-magenta: #d446ff;
-  --good: #2fd480;
-  --warn: #f0b94d;
-  --bad: #ff5c7a;
+  --background: #07080c;
+  --surface: #0d0f15;
+  --surface-raised: #141720;
+  --border: #1f2330;
+  --border-strong: #2c3244;
+  --foreground: #eceef4;
+  --dim: #8a91a6;
+  --muted: #8a91a6;
+  --accent-blue: #4c7dff;
+  --accent-violet: #8a63ff;
+  --accent-cyan: #5ad8ff;
+  --accent-magenta: #d66bff;
+  --good: #3ddc97;
+  --warn: #f2bf5e;
+  --bad: #ff6b85;
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-snap: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 @theme inline {
@@ -30,13 +34,46 @@
   --color-good: var(--good);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jbmono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-feature-settings: "cv11", "ss01", "ss03";
+}
+
+::selection {
+  background: rgba(138, 99, 255, 0.35);
+}
+
+/* Display type: a serif for the big lines, Inter tightened for the rest. */
+.font-display {
+  font-family: var(--font-instrument), ui-serif, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+.tight {
+  letter-spacing: -0.022em;
+}
+.text-dim {
+  color: var(--dim);
+}
+
+/* Small monospace caption, used above headings and on data labels. */
+.eyebrow {
+  font-family: var(--font-jbmono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
 }
 
 .brand-gradient {
@@ -44,20 +81,103 @@ body {
 }
 
 .brand-gradient-text {
-  background: linear-gradient(110deg, var(--accent-violet), var(--accent-blue) 45%, var(--accent-cyan) 100%);
+  background: linear-gradient(110deg, #b59cff, var(--accent-blue) 40%, var(--accent-cyan) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .card {
-  background: var(--surface);
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 40%), var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.9rem;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.2s var(--ease-snap);
+}
+a.card:hover,
+.card-hover:hover {
+  border-color: var(--border-strong);
+}
+
+/* Glow that follows the cursor; position set by Spotlight via CSS vars. */
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(138, 99, 255, 0.12), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-snap);
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: #f1f2f6;
+  color: #0a0b10;
+  padding: 0.65rem 1.2rem;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.15s var(--ease-snap), transform 0.15s var(--ease-snap);
+}
+.btn-primary:hover {
+  background: #ffffff;
+}
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  padding: 0.65rem 1.2rem;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--foreground);
+  transition: background 0.15s var(--ease-snap), border-color 0.15s var(--ease-snap);
+}
+.btn-ghost:hover {
+  background: var(--surface-raised);
 }
 
 .mono {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-jbmono), ui-monospace, monospace;
+}
+
+.dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.fade-x {
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 38s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 .scrollbar-thin::-webkit-scrollbar {

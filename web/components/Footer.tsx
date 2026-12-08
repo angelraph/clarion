@@ -1,54 +1,69 @@
 import Link from "next/link";
 
+const COLS = [
+  {
+    head: "Product",
+    links: [
+      { href: "/beacon", label: "Randomness beacon" },
+      { href: "/oracle", label: "Price oracle" },
+      { href: "/registry", label: "Registry" },
+    ],
+  },
+  {
+    head: "Trust",
+    links: [
+      { href: "/verify", label: "Proof Room" },
+      { href: "/certified", label: "Certified" },
+      { href: "/attack", label: "Attack Lab" },
+    ],
+  },
+  {
+    head: "Build",
+    links: [
+      { href: "/developers", label: "Developer guide" },
+      { href: "/faq", label: "FAQ" },
+      { href: "https://github.com/angelraph/clarion", label: "Source on GitHub" },
+    ],
+  },
+];
+
 export default function Footer() {
   return (
-    <footer className="border-t border-[var(--border)] py-10">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 text-sm text-[var(--muted)] md:flex-row md:items-start md:justify-between">
-        <div className="max-w-sm">
-          <div className="text-[var(--foreground)]">Clarion</div>
-          <p className="mt-2 leading-relaxed">
-            A verifiable randomness beacon and price oracle for Gno.land. Every
-            number on this site comes from a live query against the Onyx
-            testnet — nothing here is simulated.
+    <footer className="border-t border-[var(--border)]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="max-w-xs">
+          <div className="font-display text-3xl">Clarion</div>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">
+            Randomness and prices for Gno.land that you can check yourself. Every number on this site is read live from the
+            Onyx testnet.
           </p>
         </div>
-
-        <div className="flex gap-12">
-          <div>
-            <div className="mb-2 text-xs uppercase tracking-wide text-[var(--muted)]/70">
-              Product
-            </div>
-            <ul className="space-y-1.5">
-              <li><Link href="/oracle" className="hover:text-[var(--foreground)]">Price Oracle</Link></li>
-              <li><Link href="/beacon" className="hover:text-[var(--foreground)]">Randomness Beacon</Link></li>
-              <li><Link href="/registry" className="hover:text-[var(--foreground)]">Registry</Link></li>
+        {COLS.map((c) => (
+          <div key={c.head}>
+            <div className="eyebrow mb-4">{c.head}</div>
+            <ul className="space-y-2.5 text-sm">
+              {c.links.map((l) =>
+                l.href.startsWith("http") ? (
+                  <li key={l.href}>
+                    <a href={l.href} target="_blank" rel="noreferrer" className="text-[var(--dim)] transition-colors hover:text-[var(--foreground)]">
+                      {l.label}
+                    </a>
+                  </li>
+                ) : (
+                  <li key={l.href}>
+                    <Link href={l.href} className="text-[var(--dim)] transition-colors hover:text-[var(--foreground)]">
+                      {l.label}
+                    </Link>
+                  </li>
+                ),
+              )}
             </ul>
           </div>
-          <div>
-            <div className="mb-2 text-xs uppercase tracking-wide text-[var(--muted)]/70">
-              Resources
-            </div>
-            <ul className="space-y-1.5">
-              <li><Link href="/developers" className="hover:text-[var(--foreground)]">Developer Hub</Link></li>
-              <li><Link href="/faq" className="hover:text-[var(--foreground)]">FAQ</Link></li>
-              <li>
-                <a
-                  href="https://github.com/angelraph/clarion"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-[var(--foreground)]"
-                >
-                  Source
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
+        ))}
       </div>
-
-      <div className="mx-auto mt-8 max-w-7xl border-t border-[var(--border)] px-5 pt-6 text-xs text-[var(--muted)]/70">
-        Built for the Gnome Tavern Hackathon on Gno.land. Testnet software —
-        Onyx can reset at any time.
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] px-5 py-6 text-xs text-[var(--dim)]">
+        <span>Built for the Gnome Tavern hackathon on Gno.land.</span>
+        <span className="mono">onyx-1 · testnet</span>
       </div>
     </footer>
   );

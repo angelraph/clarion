@@ -2,16 +2,21 @@
 set -u
 export GNOROOT="$HOME/.gno/src"
 export PATH="$HOME/.gno/bin:$PATH"
-cd /mnt/c/Users/Admin/Desktop/Taven/clearcast || exit 1
+cd "$(dirname "$0")" || exit 1
+
+# r/clarion/audit imports other teams' realms deployed on Onyx (FairDrop,
+# Tavern21). Fetch them from the Onyx RPC so lint and tests can resolve them.
+ONYX_RPC="https://rpc.onyx.testnets.gno.land:443"
+(cd r/clarion/audit && gno mod download -remote-overrides "gno.land=$ONYX_RPC") || exit 1
 
 root="$(pwd)"
 fail=0
-for d in $(find . -name gnomod.toml -exec dirname {} \; | sort); do
+for d in $(find . -name node_modules -prune -o -name gnomod.toml -print | xargs -n1 dirname | sort); do
   echo "=== lint: $d ==="
   (cd "$root/$d" && gno lint .) || fail=1
 done
 
-for d in $(find . -name gnomod.toml -exec dirname {} \; | sort); do
+for d in $(find . -name node_modules -prune -o -name gnomod.toml -print | xargs -n1 dirname | sort); do
   echo "=== test: $d ==="
   (cd "$root/$d" && gno test -v .) || fail=1
 done

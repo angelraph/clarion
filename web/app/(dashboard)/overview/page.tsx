@@ -50,7 +50,11 @@ async function OverviewContent() {
         />
         <StatCard
           label="Deploy wallet balance"
-          value={data.deployerBalance ? data.deployerBalance : "—"}
+          value={
+            data.deployerBalance && /^\d+ugnot$/.test(data.deployerBalance)
+              ? `${(Number(data.deployerBalance.replace("ugnot", "")) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 })} GNOT`
+              : data.deployerBalance || "—"
+          }
           sub="dev-only testnet key"
         />
       </div>

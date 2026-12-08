@@ -20,6 +20,13 @@ export const REALMS = {
   oracle: `${BASE}/oracle/v2`,
   dice: `${BASE}/demo/dice/v4`,
   resolver: `${BASE}/demo/resolver`,
+  // Guaranteed Fairness generation. The universal Proof Room verifies
+  // these; the older dashboards above keep reading v4/v2 until they are
+  // migrated after deploy.
+  beaconV5: `${BASE}/beacon/v5`,
+  oracleV3: `${BASE}/oracle/v3`,
+  settle: `${BASE}/settle`,
+  audit: `${BASE}/audit`,
 };
 
 // "latest.testnets.gno.land" always points at whichever testnet is

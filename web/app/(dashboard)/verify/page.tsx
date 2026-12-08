@@ -1,8 +1,9 @@
 import { SectionHeading, TestnetBanner } from "@/components/ui";
 import VerifyPanel from "@/components/VerifyPanel";
+import UniversalVerifier from "@/components/UniversalVerifier";
 import Reveal from "@/components/Reveal";
 
-export const metadata = { title: "Proof Room — Clarion" };
+export const metadata = { title: "Proof Room | Clarion" };
 
 export default function VerifyPage() {
   return (
@@ -12,30 +13,45 @@ export default function VerifyPage() {
         <SectionHeading
           eyebrow="Proof Room"
           title="Don't trust it. Check it."
-          body="Every claim Clarion makes is built from inputs that are already public on-chain. This page doesn't ask a server to tell you a result is correct — it re-derives it from scratch, right here in your own browser, using the exact same math the realm used, and shows you whether the two agree."
+          body="Paste an ID and your browser pulls the raw inputs from the chain and redoes the math itself. It works for Clarion's randomness, prices and market resolutions, and for other teams' fairness systems too. If a result is honest, you'll see it recomputed. If it isn't, you'll see exactly where it breaks."
         />
 
         <Reveal>
-          <VerifyPanel />
+          <UniversalVerifier />
+        </Reveal>
+
+        <Reveal delay={0.05}>
+          <div className="mt-6 card p-6">
+            <h2 className="font-medium">Checking other projects, not just ours</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              FairDrop and Tavern21 are other teams in this hackathon, and both published their fairness math openly. Clarion reads
+              their on-chain data and recomputes their raffle draws and roulette spins independently. Credit for those schemes
+              goes to their teams. The point is that fairness on Gno should be something anyone can check, whoever built it.
+              Try FairDrop event <span className="mono">1</span> or Tavern21 round <span className="mono">5</span>.
+            </p>
+          </div>
         </Reveal>
 
         <Reveal delay={0.1}>
+          <div className="mt-10">
+            <h2 className="mb-1 font-medium">Earlier Clarion realms (beacon v4, oracle v2)</h2>
+            <p className="mb-4 text-sm text-[var(--muted)]">
+              The first live generation, kept so its history stays checkable.
+            </p>
+            <VerifyPanel />
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.15}>
           <div className="mt-10 card p-6">
-            <h2 className="font-medium">What this isn&apos;t</h2>
+            <h2 className="font-medium">What a match does and doesn&apos;t prove</h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-              This doesn&apos;t make Clarion&apos;s randomness unpredictable —
-              that claim rests entirely on the bonded pool having real
-              participants (see the Beacon page). What this does prove is
-              narrower and just as important: that the number the beacon or
-              oracle published is exactly what its own public inputs produce,
-              not something swapped in afterward. And like every commit-reveal
-              scheme — including the few other projects in this hackathon
-              that ship one — a round&apos;s last revealer can still see
-              everyone else&apos;s reveal before deciding whether to reveal
-              their own, which is a one-bit bias no commit-reveal design
-              removes without a validator-anchored beacon Gno doesn&apos;t
-              yet expose. Said plainly here instead of left for someone else
-              to find.
+              A match proves the published number is exactly what its public inputs produce, not something swapped in later.
+              Unpredictability is a separate question, and it&apos;s the one beacon v5 is built around. In any commit-reveal
+              scheme the last revealer can choose to stay silent. In v5 that choice costs them a bond larger than everything
+              riding on the result, joins close before anyone reveals, and a request without enough honest reveals fails openly
+              instead of publishing a weak number. Each beacon proof above shows its own numbers: the value at stake, and the
+              cheapest attack.
             </p>
           </div>
         </Reveal>

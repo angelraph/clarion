@@ -2,80 +2,40 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import LiveBlock from "@/components/landing/LiveBlock";
 
-const container = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.12, delayChildren: 0.05 },
-  },
-};
-
+const ease = [0.32, 0.72, 0, 1] as const;
+const container = { hidden: {}, show: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } } };
 const item = {
-  hidden: { opacity: 0, y: 22 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.65, ease: [0.21, 0.47, 0.32, 0.98] as const },
-  },
+  hidden: { opacity: 0, y: 24, filter: "blur(8px)" },
+  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.9, ease } },
 };
 
 export default function HeroContent() {
   return (
-    <motion.div
-      variants={container}
-      initial="hidden"
-      animate="show"
-      className="relative z-10 max-w-xl text-left"
-    >
-      <motion.div
-        variants={item}
-        className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3.5 py-1.5 text-xs text-[var(--muted)]"
-      >
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--good)] opacity-60" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--good)]" />
-        </span>
-        Live on Gno.land · Onyx testnet
+    <motion.div variants={container} initial="hidden" animate="show" className="relative z-10 mx-auto max-w-3xl text-center">
+      <motion.div variants={item} className="mb-8 flex justify-center">
+        <LiveBlock />
       </motion.div>
 
-      <motion.h1
-        variants={item}
-        className="text-4xl font-semibold tracking-tight md:text-6xl"
-      >
-        On-chain randomness and
+      <motion.h1 variants={item} className="font-display text-[56px] sm:text-[76px] md:text-[96px]">
+        Don&apos;t trust the number.
         <br />
-        <span className="brand-gradient-text">price feeds for Gno.land.</span>
+        <span className="italic text-white/45">Check it.</span>
       </motion.h1>
 
-      <motion.p
-        variants={item}
-        className="mt-5 text-balance text-[var(--muted)] md:text-lg"
-      >
-        Clarion is an on-chain randomness beacon and multi-attester price
-        oracle for Gno.land. Every realm calls it directly — no off-chain
-        agent, no API key, no separate frontend required.
+      <motion.p variants={item} className="mx-auto mt-7 max-w-xl text-balance text-[17px] leading-relaxed text-[var(--dim)]">
+        Randomness and prices for Gno.land that come with their own proof. A bonded beacon, a staked oracle, and an
+        auditor that checks other teams&apos; results too. Anyone can recompute any answer, right in the browser.
       </motion.p>
 
-      <motion.div
-        variants={item}
-        className="mt-8 flex flex-wrap items-center justify-start gap-3"
-      >
-        <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
-          <Link
-            href="/beacon"
-            className="brand-gradient inline-block rounded-lg px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-[var(--accent-violet)]/20"
-          >
-            Explore the Beacon
-          </Link>
-        </motion.div>
-        <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
-          <Link
-            href="/oracle"
-            className="inline-block rounded-lg border border-[var(--border)] px-5 py-2.5 text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--surface-raised)]"
-          >
-            View Price Feeds
-          </Link>
-        </motion.div>
+      <motion.div variants={item} className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <Link href="/verify" className="btn-primary">
+          Open the Proof Room <span aria-hidden>→</span>
+        </Link>
+        <Link href="/attack" className="btn-ghost">
+          Try to cheat it
+        </Link>
       </motion.div>
     </motion.div>
   );

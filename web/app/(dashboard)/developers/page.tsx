@@ -6,9 +6,13 @@ import Reveal from "@/components/Reveal";
 export const metadata = { title: "Developer Hub — Clarion" };
 
 const REALM_ROWS = [
-  { name: "Registry", path: REALMS.registry, note: "Adoption leaderboard, deploy first" },
-  { name: "Beacon", path: REALMS.beacon, note: "Randomness: Request / Fulfill / GetRandomness" },
-  { name: "Oracle", path: REALMS.oracle, note: "Price feeds: Submit / GetPrice / ListFeeds" },
+  { name: "Beacon v5", path: REALMS.beaconV5, note: "Bonded randomness: Request / Join / Reveal / Fulfill / GetRandomness" },
+  { name: "Oracle v3", path: REALMS.oracleV3, note: "Staked prices: Stake / Submit / GetPrice / GetPriceAt / Slash" },
+  { name: "Settle", path: REALMS.settle, note: "YES/NO for markets: Resolve(symbol, threshold, closeHeight)" },
+  { name: "Audit", path: REALMS.audit, note: "Fairness auditor: Audit(target, round) / Certified" },
+  { name: "Registry", path: REALMS.registry, note: "Adoption leaderboard" },
+  { name: "Beacon v4 (history)", path: REALMS.beacon, note: "Earlier generation, still readable" },
+  { name: "Oracle v2 (history)", path: REALMS.oracle, note: "Earlier generation, still readable" },
   { name: "Demo: Dice", path: REALMS.dice, note: "Example consumer realm" },
   { name: "Demo: Resolver", path: REALMS.resolver, note: "Example consumer realm" },
 ];
@@ -50,14 +54,16 @@ export default function DevelopersPage() {
           <div className="card p-6">
             <h2 className="font-medium">Request randomness</h2>
             <pre className="scrollbar-thin mono mt-3 overflow-x-auto rounded-lg bg-[var(--surface-raised)] p-4 text-[12.5px] leading-relaxed">
-{`import "${REALMS.beacon}"
+{`import beacon "${REALMS.beaconV5}"
 
-func Roll(cur realm) (id uint64, fulfillAt int64) {
-    return beacon.Request(cross(cur))
+// stakeAtRisk: what a cheater could win from this roll.
+// The beacon won't fulfill until bonds outweigh it.
+func Roll(cur realm) uint64 {
+    id, _, _ := beacon.Request(cross(cur), 3_000_000, 2)
+    return id
 }
 
-func Claim(cur realm, id uint64) ([32]byte, bool) {
-    beacon.Fulfill(cross(cur), id)
+func Claim(id uint64) ([32]byte, bool) {
     return beacon.GetRandomness(id)
 }`}
             </pre>
@@ -68,14 +74,15 @@ func Claim(cur realm, id uint64) ([32]byte, bool) {
           <div className="card p-6">
             <h2 className="font-medium">Read a price feed</h2>
             <pre className="scrollbar-thin mono mt-3 overflow-x-auto rounded-lg bg-[var(--surface-raised)] p-4 text-[12.5px] leading-relaxed">
-{`import "${REALMS.oracle}"
+{`import oracle "${REALMS.oracleV3}"
 
-func Resolve(symbol string, strike int64) bool {
-    feed, ok := oracle.GetPrice(symbol)
+// ok is false below quorum or if every sample is stale.
+func Above(symbol string, strike int64) bool {
+    price, _, ok := oracle.GetPrice(symbol)
     if !ok {
-        panic("no feed yet")
+        panic("no fresh price yet")
     }
-    return feed.Price >= strike
+    return price >= strike
 }`}
             </pre>
           </div>
@@ -113,6 +120,43 @@ func AfterSettle(cur realm) {
        "method":"abci_query",
        "params":{"path":"vm/qrender",
        "data":"<base64 of \\"${REALMS.oracle}:\\">"}}'`}
+            </pre>
+          </div>
+        </Reveal>
+        <Reveal>
+          <div className="card p-6">
+            <h2 className="font-medium">Settle a prediction market</h2>
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              The first answer for a question is final and anyone can re-check it in the Proof Room.
+            </p>
+            <pre className="scrollbar-thin mono mt-3 overflow-x-auto rounded-lg bg-[var(--surface-raised)] p-4 text-[12.5px] leading-relaxed">
+{`import "${REALMS.settle}"
+
+func Close(cur realm) bool {
+    yes, _, _ := settle.Resolve(cross(cur),
+        "GNOT/USD", 120_000_000, 1710000)
+    return yes
+}`}
+            </pre>
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.08}>
+          <div className="card p-6">
+            <h2 className="font-medium">Let an AI agent check results</h2>
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              The <code className="mono">mcp/</code> folder is a zero-dependency MCP server with three read-only tools:
+              verify_randomness, get_verified_price and verify_settlement. No keys needed.
+            </p>
+            <pre className="scrollbar-thin mono mt-3 overflow-x-auto rounded-lg bg-[var(--surface-raised)] p-4 text-[12.5px] leading-relaxed">
+{`{
+  "mcpServers": {
+    "clarion": {
+      "command": "node",
+      "args": ["clarion/mcp/src/index.mjs"]
+    }
+  }
+}`}
             </pre>
           </div>
         </Reveal>

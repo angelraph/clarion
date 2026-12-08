@@ -12,6 +12,7 @@ import {
 import BeaconExplorer from "@/components/BeaconExplorer";
 import BeaconLiveCard from "@/components/BeaconLiveCard";
 import Reveal from "@/components/Reveal";
+import BeaconV5Table from "@/components/BeaconV5Table";
 
 export const metadata = { title: "Randomness Beacon — Clarion" };
 
@@ -65,6 +66,13 @@ export default function BeaconPage() {
           body="Request now, fulfill once the block window has passed. Every input that produced a result — the block range, any revealed pool secrets — is public, so anyone can recompute it and check it against the inputs."
         />
 
+        <Suspense fallback={<div className="card mb-10 h-40 animate-pulse" />}>
+          <div className="mb-10">
+            <BeaconV5Table />
+          </div>
+        </Suspense>
+
+        <div className="eyebrow mb-4">beacon/v4 · history</div>
         <Suspense fallback={<div className="card h-40 animate-pulse" />}>
           <BeaconContent />
         </Suspense>
