@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  web:
+    name: Web app (lint, types, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx eslint .
+      - run: npx tsc --noEmit
+      - run: npm run build
+
+  mcp:
+    name: MCP server tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+
+  gno:
+    name: Gno realms (lint, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install gno v1.8.0
+        run: |
+          git clone --depth 1 --branch v1.8.0 https://github.com/gnolang/gno.git "$HOME/.gno/src"
+          cd "$HOME/.gno/src/gnovm" && GOBIN="$HOME/.gno/bin" go install ./cmd/gno
+      - run: sh run-checks.sh | tee checks.log
+      - name: Fail on any lint or test failure
+        run: grep -q 'ALL_DONE exit=0' checks.log

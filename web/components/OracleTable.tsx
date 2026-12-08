@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Table, Tr, Td, FilterChip, InfoTip } from "@/components/ui";
 import type { OracleFeedRow } from "@/lib/parse";
 
@@ -10,7 +10,12 @@ export default function OracleTable({ feeds }: { feeds: OracleFeedRow[] }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "fresh" | "stale">("all");
 
-  const nowSeconds = Math.floor(Date.now() / 1000);
+  // Read the clock outside render, then refresh it so "fresh" ages out on its own.
+  const [nowSeconds, setNowSeconds] = useState(() => Math.floor(Date.now() / 1000));
+  useEffect(() => {
+    const id = setInterval(() => setNowSeconds(Math.floor(Date.now() / 1000)), 30_000);
+    return () => clearInterval(id);
+  }, []);
 
   const filtered = useMemo(() => {
     return feeds.filter((f) => {

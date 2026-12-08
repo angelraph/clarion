@@ -10,3 +10,6 @@ out/
 
 # Local scratch
 run-checks.sh.log
+
+# Vercel link
+.vercel
