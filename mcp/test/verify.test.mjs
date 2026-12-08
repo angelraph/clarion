@@ -12,7 +12,7 @@ test("combine matches the Gno implementation", () => {
   );
 });
 
-test("weighted median matches oracle/v3 test vectors", () => {
+test("weighted median matches oracle/v4 test vectors", () => {
   const p = (addr, price, weight) => ({ addr, price: BigInt(price), weight: BigInt(weight) });
   const pts = [p("w", 100, 30), p("s1", 200, 10), p("s2", 200, 10), p("s3", 200, 10)];
   assert.equal(weightedMedian(pts), 100n);
@@ -26,17 +26,36 @@ test("parseTuple reads qeval output", () => {
 
 const secretA = Buffer.from("secret-a").toString("hex");
 const secretB = Buffer.from("secret-b").toString("hex");
-const goodResult = combine([Buffer.from("clarion-v5|3"), Buffer.from("secret-a"), Buffer.from("secret-b")]);
+const goodResult = combine([Buffer.from("clarion-v6|3"), Buffer.from("secret-a"), Buffer.from("secret-b")]);
+const goodV5Result = combine([Buffer.from("clarion-v5|4"), Buffer.from("secret-a"), Buffer.from("secret-b")]);
 
+const req = (resultHex, stake, cost) =>
+  `("100|105|110|gno.land/r/x/game|fulfilled|${resultHex}|${stake}|1000001|2|2|2|${cost}|0" string)\n(true bool)`;
+const missing = `("" string)\n(false bool)`;
+
+// Request 3 lives on beacon/v6; request 4 only on beacon/v5.
 function beaconChain(resultHex, cost = "1000001", stake = "1000000") {
   return async (path, data) => {
-    if (data.endsWith("GetRequest(3)"))
-      return `("100|105|110|gno.land/r/x/game|fulfilled|${resultHex}|${stake}|1000001|2|2|2|${cost}|0" string)\n(true bool)`;
-    if (data.endsWith("GetReveals(3)")) return `("g1aaa=${secretA},g1bbb=${secretB}" string)\n(true bool)`;
-    if (data.endsWith("GetRequest(9)")) return `("" string)\n(false bool)`;
+    const v5 = data.includes("/beacon/v5.");
+    if (data.endsWith("GetRequest(3)")) return v5 ? missing : req(resultHex, stake, cost);
+    if (data.endsWith("GetRequest(4)")) return v5 ? req(goodV5Result, stake, cost) : missing;
+    if (data.endsWith("GetReveals(3)") || data.endsWith("GetReveals(4)"))
+      return `("g1aaa=${secretA},g1bbb=${secretB}" string)\n(true bool)`;
+    if (data.endsWith("GetRequest(9)")) return missing;
     throw new Error("unexpected " + data);
   };
 }
+
+test("a v5 request is checked against the v5 domain, by prefix or by fallback", async () => {
+  setTransport(beaconChain(goodResult));
+  for (const id of ["v5/4", "4"]) {
+    const r = await verifyRandomness(id);
+    assert.equal(r.verified, true, id);
+    assert.match(r.realm, /beacon\/v5$/);
+  }
+  const wrongGen = await verifyRandomness("v5/3");
+  assert.equal(wrongGen.verified, false);
+});
 
 test("honest randomness verifies and is safe to act on", async () => {
   setTransport(beaconChain(goodResult));

@@ -5,15 +5,15 @@
 Requirements: `gno` and `gnokey` v1.8.0 on your `PATH` (or in `~/.gno/bin`), and a funded key in your gnokey keybase.
 
 ```sh
-export CLARION_KEY_PASS='your key password'   # never committed
-scripts/deploy-v5.sh             # beacon v5, oracle v3, settle, audit, then registry allowlist
+scripts/deploy-v6.sh             # current: beacon v6, oracle v4, settle v2, audit v2, then registry allowlist
+scripts/deploy-v5.sh             # previous generation: beacon v5, oracle v3, settle, audit
 scripts/deploy-v5.sh realms      # only the realms
 scripts/deploy-v5.sh allowlist   # only the registry calls
 ```
 
 `scripts/deploy.sh` deploys the first generation (shared packages, registry, beacon v1, oracle v1, demo realms). The realms the current ones import are already on Onyx, so you only need it for a fresh chain.
 
-Both scripts take their settings from [`scripts/env.sh`](scripts/env.sh). Override any of them with environment variables:
+The deploy scripts ask for the key password once (it's never stored in the repo), or read it from `CLARION_KEY_PASS`. They take their settings from [`scripts/env.sh`](scripts/env.sh). Override any of them with environment variables:
 
 | Variable | Default |
 |---|---|
@@ -26,7 +26,7 @@ Both scripts take their settings from [`scripts/env.sh`](scripts/env.sh). Overri
 
 ### Changing parameters
 
-Beacon v5 and oracle v3 parameters change only through the timelock:
+Beacon and oracle parameters (v5/v3 and later) change only through the timelock:
 
 1. Call `ProposeParams` with the new values.
 2. Wait 600 blocks (about 40 minutes on Onyx). Anyone can read the pending change with `GetParams`.
@@ -64,4 +64,4 @@ cd mcp && npm test
 cd web && npx eslint . && npm run build
 ```
 
-`run-checks.sh` first downloads FairDrop's and Tavern21's realms from the Onyx RPC, because `r/clarion/audit` imports their deployed code. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs all three on every push and pull request.
+`run-checks.sh` first downloads FairDrop's and Tavern21's realms from the Onyx RPC, because `r/clarion/audit` and `r/clarion/audit_v2` import their deployed code. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs all three on every push and pull request.

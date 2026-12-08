@@ -143,13 +143,13 @@ function AttackViz() {
         >
           −1.00 GNOT
         </motion.span>
-        <span className="text-xs text-[var(--dim)]">bond forfeited</span>
+        <span className="text-xs text-[var(--dim)]">bond burned</span>
       </div>
       <motion.div
         className="mt-2 text-xs text-[var(--dim)]"
         variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { delay: 1.4 } } }}
       >
-        Paid to the honest revealers. The result still lands.
+        Nobody gets it back, not even your other wallets. The result still lands.
       </motion.div>
     </motion.div>
   );

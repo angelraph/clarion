@@ -15,11 +15,14 @@ import { ProofView } from "@/components/UniversalVerifier";
 
 const REPO = "https://github.com/angelraph/clarion/blob/master";
 
-// Beacon v5 rules, mirrored from r/clarion/beacon_v5/params.gno.
+// Beacon v6 rules, mirrored from r/clarion/beacon_v6/params.gno.
 const MIN_BOND = 1; // GNOT
-// Oracle v3 rules, mirrored from r/clarion/oracle_v3/params.gno.
+// Oracle v4 rules, mirrored from r/clarion/oracle_v4/params.gno.
 const SLASH_BAND = 0.1;
-const SLASH_SHARE = 0.5;
+// A proven lie costs half the liar's stake (SlashBps 5000). The reporter
+// keeps 10% of that; the other 90% is burned.
+const SLASH_FRACTION = 0.5;
+const REPORTER_SHARE = 0.1;
 
 function Proven({ test, file }: { test: string; file: string }) {
   return (
@@ -89,12 +92,13 @@ function BeaconAttackPanel() {
 
       {attack === "withhold" && (
         <Outcome good>
-          <b>You lose money.</b> Staying silent forfeits your whole bond ({bond.toFixed(6)} GNOT) to the people who revealed. The
-          most going last and staying silent can do is let you pick between two results, so even if your pick wins you
-          everything at stake ({stake} GNOT), you&apos;re down at least <span className="mono">0.000001 GNOT</span>, every single time. Cheating
-          is a guaranteed loss.
-          <div className="mt-2">
-            <Proven test="TestWithholderForfeitsToHonestRevealers" file="r/clarion/beacon_v5/beacon_test.gno" />
+          <b>You lose money.</b> Staying silent burns your whole bond ({bond.toFixed(6)} GNOT). Nobody gets it, so you
+          can&apos;t win it back through a second wallet that did reveal. The most going last and staying silent can do is
+          let you pick between two results, so even if your pick wins you everything at stake ({stake} GNOT), you&apos;re
+          down at least <span className="mono">0.000001 GNOT</span>, every single time. Cheating is a guaranteed loss.
+          <div className="mt-2 flex flex-wrap gap-3">
+            <Proven test="TestWithholderBondIsBurned" file="r/clarion/beacon_v6/beacon_test.gno" />
+            <Proven test="TestSybilWithholderStillLosesFullBond" file="r/clarion/beacon_v6/beacon_test.gno" />
           </div>
         </Outcome>
       )}
@@ -102,9 +106,9 @@ function BeaconAttackPanel() {
         <Outcome good>
           <b>Rejected.</b> The realm panics with <span className="mono">commit phase is over</span>. Joining closes before
           anyone reveals, so nobody can see the others&apos; secrets and then pick their own. This was a real gap in our v4,
-          and v5 closes it.
+          closed since v5.
           <div className="mt-2">
-            <Proven test="TestLateJoinAfterRevealsOpenIsRejected" file="r/clarion/beacon_v5/beacon_test.gno" />
+            <Proven test="TestLateJoinAfterRevealsOpenIsRejected" file="r/clarion/beacon_v6/beacon_test.gno" />
           </div>
         </Outcome>
       )}
@@ -114,16 +118,17 @@ function BeaconAttackPanel() {
           page recomputes it in the VM on every view, <span className="mono">VerifyReceipt</span> fails for other realms, the
           Proof Room shows a mismatch, and the MCP server tells AI agents not to act.
           <div className="mt-2">
-            <Proven test="TestHonestRoundPublishesVerifiableResult" file="r/clarion/beacon_v5/beacon_test.gno" />
+            <Proven test="TestHonestRoundPublishesVerifiableResult" file="r/clarion/beacon_v6/beacon_test.gno" />
           </div>
         </Outcome>
       )}
       {attack === "starve" && (
         <Outcome good>
           <b>No result, no payout to fix.</b> Below the minimum number of reveals the request fails openly. It never publishes
-          a weak number. Everyone who stayed silent loses their bond, to the honest revealers or back to the requester.
-          <div className="mt-2">
-            <Proven test="TestTooFewRevealersFailsOpenly" file="r/clarion/beacon_v5/beacon_test.gno" />
+          a weak number. Everyone who stayed silent has their bond burned, and the requester gets the reward back.
+          <div className="mt-2 flex flex-wrap gap-3">
+            <Proven test="TestTooFewRevealersFailsOpenly" file="r/clarion/beacon_v6/beacon_test.gno" />
+            <Proven test="TestNobodyRevealsBurnsBondAndRefundsReward" file="r/clarion/beacon_v6/beacon_test.gno" />
           </div>
         </Outcome>
       )}
@@ -155,7 +160,7 @@ function OracleAttackPanel() {
     const p = med === null ? 0 : Number(med) / 1e8;
     const h = hm === null ? 0 : Number(hm) / 1e8;
     const outOfBand = Math.abs(fake - h) > SLASH_BAND * h;
-    return { price: p, honestMedian: h, moved: Math.abs(p - h) > 1e-9, slashed: outOfBand && !(Math.abs(p - h) > 1e-9) ? budget * SLASH_SHARE : 0, rows: all };
+    return { price: p, honestMedian: h, moved: Math.abs(p - h) > 1e-9, slashed: outOfBand && !(Math.abs(p - h) > 1e-9) ? budget * SLASH_FRACTION : 0, rows: all };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [budget, wallets, fake]);
 
@@ -221,14 +226,17 @@ function OracleAttackPanel() {
             <>
               {" "}
               Your sample sits more than 10% from its peers ({honestMedian.toFixed(2)}), so once the judging window closes anyone
-              can slash it and keep <span className="mono">{slashed.toFixed(2)} GNOT</span> of your stake.
+              can slash it. You lose <span className="mono">{slashed.toFixed(2)} GNOT</span>, half your stake. Whoever reports it keeps{" "}
+              <span className="mono">{(slashed * REPORTER_SHARE).toFixed(2)}</span> and the rest is burned, so reporting
+              yourself doesn&apos;t get it back.
             </>
           ) : (
             " Your price is close enough to the honest one that it isn't slashable, and it isn't moving anything either."
           )}
           <div className="mt-2 flex flex-wrap gap-3">
-            <Proven test="TestWeightedMedianIgnoresHeadCount" file="r/clarion/oracle_v3/oracle_test.gno" />
-            <Proven test="TestLiarIsSlashedAndReporterPaid" file="r/clarion/oracle_v3/oracle_test.gno" />
+            <Proven test="TestWeightedMedianIgnoresHeadCount" file="r/clarion/oracle_v4/oracle_test.gno" />
+            <Proven test="TestLiarIsSlashedAndReporterPaid" file="r/clarion/oracle_v4/oracle_test.gno" />
+            <Proven test="TestSelfSlashStillCostsTheLiar" file="r/clarion/oracle_v4/oracle_test.gno" />
           </div>
         </Outcome>
       )}

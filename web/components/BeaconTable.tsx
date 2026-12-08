@@ -18,19 +18,21 @@ type Row = {
   rechecks: string;
 };
 
-/** Live requests on beacon/v5, the Guaranteed Fairness generation. */
-export default async function BeaconV5Table() {
+/** Live requests on a Guaranteed Fairness beacon generation (v6 current, v5 history). */
+export default async function BeaconTable({ gen = "v6" }: { gen?: "v5" | "v6" }) {
   await connection();
-  const countRaw = await safeQuery(() => queryEval(REALMS.beaconV5, "RequestCount()"));
+  const realm = gen === "v6" ? REALMS.beaconV6 : REALMS.beaconV5;
+  const label = gen === "v6" ? "beacon/v6 · current" : "beacon/v5 · previous generation";
+  const countRaw = await safeQuery(() => queryEval(realm, "RequestCount()"));
   if (countRaw === null) {
-    return <EmptyState title="Couldn't reach beacon/v5" body="The chain didn't answer. Try again in a moment." />;
+    return <EmptyState title={`Couldn't reach beacon/${gen}`} body="The chain didn't answer. Try again in a moment." />;
   }
   const count = Number(parseTuple(countRaw)[0]?.value ?? 0);
   const ids = Array.from({ length: Math.min(count, 8) }, (_, i) => count - 1 - i);
   const rows = (
     await Promise.all(
       ids.map(async (id): Promise<Row | null> => {
-        const raw = await safeQuery(() => queryEval(REALMS.beaconV5, `GetRequest(${id})`));
+        const raw = await safeQuery(() => queryEval(realm, `GetRequest(${id})`));
         if (!raw) return null;
         const t = parseTuple(raw);
         if (t[1]?.value !== "true") return null;
@@ -44,10 +46,10 @@ export default async function BeaconV5Table() {
     <div className="card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
         <div>
-          <div className="eyebrow">beacon/v5 · current</div>
+          <div className="eyebrow">{label}</div>
           <div className="mt-1 text-[15px] font-medium tight">Guaranteed Fairness requests</div>
         </div>
-        <a href={gnowebUrl(REALMS.beaconV5)} target="_blank" rel="noreferrer" className="mono text-xs text-[var(--accent-cyan)] hover:underline">
+        <a href={gnowebUrl(realm)} target="_blank" rel="noreferrer" className="mono text-xs text-[var(--accent-cyan)] hover:underline">
           view on gnoweb ↗
         </a>
       </div>
@@ -71,7 +73,7 @@ export default async function BeaconV5Table() {
                 <Td className="mono">{r.rechecks}×</Td>
                 <Td>
                   {r.status === "fulfilled" && (
-                    <Link href={`/verify/beacon/${r.id}`} className="text-xs text-[var(--accent-cyan)] hover:underline">
+                    <Link href={`/verify/beacon/${gen}/${r.id}`} className="text-xs text-[var(--accent-cyan)] hover:underline">
                       verify →
                     </Link>
                   )}

@@ -125,11 +125,22 @@ const gnot = (v: bigint) => {
 };
 const short = (a: string) => (a.length > 16 ? a.slice(0, 10) + "…" + a.slice(-4) : a);
 
-// ---------- Clarion beacon v5 ----------
+// ---------- Clarion beacon (v6 by default, "v5/<id>" for the previous one) ----------
 
-export async function verifyBeacon(id: string): Promise<ProofResult | null> {
-  if (!/^\d+$/.test(id)) throw new Error("Request IDs are whole numbers.");
-  const record = stringOk(await queryEval(REALMS.beaconV5, `GetRequest(${id})`));
+export async function verifyBeacon(rawId: string): Promise<ProofResult | null> {
+  const m = rawId.trim().match(/^(?:(v5|v6)[/-])?(\d+)$/i);
+  if (!m) throw new Error('Request IDs are whole numbers (add "v5/" for the previous beacon, e.g. v5/1).');
+  let gen = (m[1] ?? "v6").toLowerCase();
+  const id = m[2];
+  let record = stringOk(await queryEval(gen === "v5" ? REALMS.beaconV5 : REALMS.beaconV6, `GetRequest(${id})`));
+  // Links shared before v6 existed (e.g. /verify/beacon/1) meant beacon v5.
+  // If v6 has no such request yet, fall back to v5 rather than "not found".
+  if (record === null && !m[1]) {
+    record = stringOk(await queryEval(REALMS.beaconV5, `GetRequest(${id})`));
+    if (record !== null) gen = "v5";
+  }
+  const realm = gen === "v5" ? REALMS.beaconV5 : REALMS.beaconV6;
+  const domain = `clarion-${gen}|${id}`;
   if (record === null) return null;
   const f = record.split("|");
   const [reqBlock, commitDl, revealDl, consumer, status, resultHex, stake, bond, minRev, joined, revealed, cost, rechecks] = f;
@@ -144,7 +155,13 @@ export async function verifyBeacon(id: string): Promise<ProofResult | null> {
     { label: "Cheapest attack cost", value: gnot(BigInt(cost || "0")) },
     { label: "Re-verified on-chain", value: `${rechecks || 0} times` },
   ];
-  const base = { kind: "beacon" as const, id, title: `Clarion beacon request #${id}`, realm: REALMS.beaconV5, facts };
+  const base = {
+    kind: "beacon" as const,
+    id: gen === "v6" ? id : `${gen}/${id}`,
+    title: `Clarion beacon ${gen} request #${id}`,
+    realm,
+    facts,
+  };
   if (status !== "fulfilled") {
     return {
       ...base,
@@ -158,22 +175,24 @@ export async function verifyBeacon(id: string): Promise<ProofResult | null> {
   }
   const steps: string[] = [];
   steps.push(`Read the on-chain record. Stored result: 0x${resultHex}.`);
-  const rv = stringOk(await queryEval(REALMS.beaconV5, `GetReveals(${id})`)) ?? "";
+  const rv = stringOk(await queryEval(realm, `GetReveals(${id})`)) ?? "";
   const pairs = rv ? rv.split(",") : [];
   const addrs = pairs.map((p) => p.slice(0, p.indexOf("=")));
   const sorted = addrs.every((a, i) => i === 0 || addrs[i - 1] < a);
   steps.push(
     `Read ${pairs.length} revealed secret(s) with GetReveals(${id}), ${sorted ? "in ascending address order" : "NOT in address order"}: ${addrs.map(short).join(", ")}.`,
   );
-  const sources = [utf8(`clarion-v5|${id}`), ...pairs.map((p) => fromHex(p.slice(p.indexOf("=") + 1)))];
+  const sources = [utf8(domain), ...pairs.map((p) => fromHex(p.slice(p.indexOf("=") + 1)))];
   const local = await combine(sources);
-  steps.push(`Hashed ["clarion-v5|${id}", secrets…] with length prefixes in this browser: 0x${local}.`);
+  steps.push(`Hashed ["${domain}", secrets…] with length prefixes in this browser: 0x${local}.`);
   const match = sorted && local === resultHex && pairs.length === Number(revealed);
   const guarantee = BigInt(cost || "0") > BigInt(stake || "0");
   steps.push(match ? "Same as the stored result, byte for byte." : "Does NOT match the stored result.");
   steps.push(
     guarantee
-      ? `Biasing this result would have cost at least ${gnot(BigInt(cost))}, more than the ${gnot(BigInt(stake))} riding on it.`
+      ? gen === "v6"
+        ? `Biasing this result would have burned at least ${gnot(BigInt(cost))}, more than the ${gnot(BigInt(stake))} riding on it.`
+        : `Biasing this result would have cost one joiner at least ${gnot(BigInt(cost))} (v5 rules: a withheld bond went to the other revealers; v6 burns it instead, so the cost holds even against an attacker with several wallets).`
       : `Warning: the cheapest attack (${gnot(BigInt(cost || "0"))}) did not exceed the value at stake.`,
   );
   return {
@@ -186,7 +205,7 @@ export async function verifyBeacon(id: string): Promise<ProofResult | null> {
   };
 }
 
-// ---------- Clarion oracle v3 ----------
+// ---------- Clarion oracle v4 ----------
 
 type Pt = { addr: string; price: bigint; weight: bigint; height: number };
 
@@ -209,9 +228,9 @@ export async function verifyOracle(symbol: string): Promise<ProofResult | null> 
   if (!/^[A-Za-z0-9/_.-]{1,32}$/.test(symbol)) throw new Error("That doesn't look like a feed symbol.");
   const q = JSON.stringify(symbol);
   const [priceRaw, subsRaw, marginRaw] = await Promise.all([
-    queryEval(REALMS.oracleV3, `GetPrice(${q})`),
-    queryEval(REALMS.oracleV3, `GetSubmissions(${q})`),
-    queryEval(REALMS.oracleV3, `SecurityMargin(${q})`),
+    queryEval(REALMS.oracleV4, `GetPrice(${q})`),
+    queryEval(REALMS.oracleV4, `GetSubmissions(${q})`),
+    queryEval(REALMS.oracleV4, `SecurityMargin(${q})`),
   ]);
   const subs = stringOk(subsRaw);
   if (subs === null) return null;
@@ -240,7 +259,7 @@ export async function verifyOracle(symbol: string): Promise<ProofResult | null> 
     kind: "oracle",
     id: symbol,
     title: `Clarion oracle: ${symbol}`,
-    realm: REALMS.oracleV3,
+    realm: REALMS.oracleV4,
     verdict: published === null ? "pending" : match ? "verified" : "mismatch",
     headline:
       published === null
@@ -261,10 +280,10 @@ export async function verifyOracle(symbol: string): Promise<ProofResult | null> 
 
 export async function verifySettle(id: string): Promise<ProofResult | null> {
   if (!/^\d+$/.test(id)) throw new Error("Resolution IDs are whole numbers.");
-  const rec = stringOk(await queryEval(REALMS.settle, `GetRecord(${id})`));
+  const rec = stringOk(await queryEval(REALMS.settleV2, `GetRecord(${id})`));
   if (rec === null) return null;
   const [consumer, symbol, threshold, closeH, price, pricedAt, yes, resolvedAt] = rec.split("|");
-  const hist = parseTuple(await queryEval(REALMS.oracleV3, `GetPriceAt(${JSON.stringify(symbol)}, ${closeH})`));
+  const hist = parseTuple(await queryEval(REALMS.oracleV4, `GetPriceAt(${JSON.stringify(symbol)}, ${closeH})`));
   const histOk = hist[2]?.value === "true" && hist[0].value === price && hist[1].value === pricedAt;
   const consistent = (BigInt(price) >= BigInt(threshold)) === (yes === "true");
   const ans = yes === "true" ? "YES" : "NO";
@@ -273,7 +292,7 @@ export async function verifySettle(id: string): Promise<ProofResult | null> {
     kind: "settle",
     id,
     title: `Clarion Settle resolution #${id}: ${ans}`,
-    realm: REALMS.settle,
+    realm: REALMS.settleV2,
     verdict: match ? "verified" : "mismatch",
     headline: match
       ? `Verified. "${symbol} ≥ ${fixed8(BigInt(threshold))} at block ${closeH}" really was ${ans}.`
@@ -503,7 +522,7 @@ export async function runProof(kind: VerifyKind, id: string): Promise<ProofResul
 }
 
 export const KINDS: { kind: VerifyKind; label: string; placeholder: string; who: "clarion" | "external" }[] = [
-  { kind: "beacon", label: "Clarion randomness", placeholder: "Request ID, e.g. 0", who: "clarion" },
+  { kind: "beacon", label: "Clarion randomness", placeholder: "Request ID, e.g. 0 (or v5/1)", who: "clarion" },
   { kind: "oracle", label: "Clarion price", placeholder: "Symbol, e.g. GNOT/USD", who: "clarion" },
   { kind: "settle", label: "Clarion market resolution", placeholder: "Resolution ID, e.g. 0", who: "clarion" },
   { kind: "fairdrop", label: "FairDrop raffle", placeholder: "Event ID, e.g. 1", who: "external" },

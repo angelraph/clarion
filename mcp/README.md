@@ -8,7 +8,7 @@ If an agent is about to pay out a raffle, settle a bet, or trade on a price, it 
 
 | tool | what it checks |
 |---|---|
-| `verify_randomness` | Fetches the revealed secrets for a beacon request, recomputes the sha256 result locally, and compares it with the stored one. It also checks that cheating would have cost more than the value at stake. |
+| `verify_randomness` | Fetches the revealed secrets for a beacon request, recomputes the sha256 result locally, and compares it with the stored one. It also checks that cheating would have cost more than the value at stake. IDs default to beacon v6; write `v5/1` for the previous generation (a plain ID missing on v6 is looked up on v5). |
 | `get_verified_price` | Fetches every fresh attester sample and its stake, recomputes the stake-weighted median, and compares it with the published price. If there's no fresh quorum, there's no price. |
 | `verify_settlement` | Checks a Settle YES/NO answer against the oracle's own price history at the market's close block. |
 
@@ -35,7 +35,7 @@ Claude Desktop / Claude Code config:
 Optional environment variables:
 
 - `CLARION_RPC`: comma-separated RPC endpoints, tried in order. Defaults to the Onyx testnet.
-- `CLARION_BEACON`, `CLARION_ORACLE`, `CLARION_SETTLE`: override the realm paths.
+- `CLARION_BEACON`, `CLARION_ORACLE`, `CLARION_SETTLE`: override the realm paths (defaults: beacon v6, oracle v4, settle v2).
 
 It's read-only. It never asks for keys and never signs anything.
 

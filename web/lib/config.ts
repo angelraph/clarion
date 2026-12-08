@@ -20,9 +20,15 @@ export const REALMS = {
   oracle: `${BASE}/oracle/v2`,
   dice: `${BASE}/demo/dice/v4`,
   resolver: `${BASE}/demo/resolver`,
-  // Guaranteed Fairness generation. The universal Proof Room verifies
-  // these; the older dashboards above keep reading v4/v2 until they are
-  // migrated after deploy.
+  // Current generation (after the Dec 8 hostile review): beacon v6 burns
+  // withheld bonds, oracle v4 burns 90% of every slash and checks sample
+  // freshness in GetPriceAt, settle v2 and audit v2 point at them.
+  beaconV6: `${BASE}/beacon/v6`,
+  oracleV4: `${BASE}/oracle/v4`,
+  settleV2: `${BASE}/settle/v2`,
+  auditV2: `${BASE}/audit/v2`,
+  // Previous generation, still live and still verifiable (beacon v5 holds
+  // the first real Guaranteed Fairness round, request #1).
   beaconV5: `${BASE}/beacon/v5`,
   oracleV3: `${BASE}/oracle/v3`,
   settle: `${BASE}/settle`,

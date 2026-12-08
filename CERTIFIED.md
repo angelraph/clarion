@@ -10,7 +10,7 @@ Pick a kind and an ID. Your browser reads the raw inputs from the Onyx RPC and r
 
 | Kind | What gets recomputed | Example |
 |---|---|---|
-| Clarion randomness | beacon v5 result from its reveals, plus the security margin | [/verify/beacon/1](https://clarion-ochre.vercel.app/verify/beacon/1) |
+| Clarion randomness | a beacon v6 result from its reveals, plus the security margin (prefix `v5/` for the previous generation) | [/verify/beacon/v5/1](https://clarion-ochre.vercel.app/verify/beacon/v5/1) |
 | Clarion price | the oracle's stake-weighted median from its samples | `/verify/oracle/<symbol>` |
 | Clarion market resolution | a Settle answer against the oracle's history | `/verify/settle/<id>` |
 | FairDrop raffle (another team) | seals, seed and winners, using FairDrop's published rules | [/verify/fairdrop/1](https://clarion-ochre.vercel.app/verify/fairdrop/1) |
@@ -20,19 +20,21 @@ Source: [`web/lib/universal.ts`](web/lib/universal.ts) and [`web/lib/verify.ts`]
 
 ## The on-chain auditor
 
-Realm: `gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/audit` (source in [`r/clarion/audit`](r/clarion/audit))
+Realm: `gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/audit/v2` (source in [`r/clarion/audit_v2`](r/clarion/audit_v2))
+
+Audit v2 is the same auditor pointed at beacon v6 and Settle v2. The first audit realm (`r/clarion/audit`) is still live and holds the verdicts recorded so far. The Certified board shows the v2 record once it has audits, and the v1 record (labelled) until then.
 
 The audit realm imports FairDrop's and Tavern21's deployed code from Onyx and re-runs their draws inside the Gno VM, using each project's own published rules:
 
 ```
 Audit("fairdrop", 1)        → pass: 3 seals, seed and 3 winner(s) recomputed
 Audit("tavern21", 5)        → pass
-Audit("clarion-beacon", 1)  → pass: result recomputed from its reveals
+Audit("clarion-beacon", 1)  → pass: result recomputed from its reveals (beacon v5, on audit v1)
 ```
 
 Every verdict is stored with the block and who asked. `Certified(name)` is true only while every audited round for that project passes. One failed round and the badge comes off.
 
-Tests (8): real FairDrop draws pass, tampered ones fail, real Tavern21 rounds pass, tampered ones fail, garbage input is a failure and not a pass, unrevealed rounds aren't audited, certification follows the latest verdict per round, and the JSON parser.
+Tests (8 in each version): real FairDrop draws pass, tampered ones fail, real Tavern21 rounds pass, tampered ones fail, garbage input is a failure and not a pass, unrevealed rounds aren't audited, certification follows the latest verdict per round, and the JSON parser.
 
 ## The Certified board
 
@@ -42,7 +44,7 @@ Tests (8): real FairDrop draws pass, tampered ones fail, real Tavern21 rounds pa
 
 When the page loads, your browser re-checks every audited round itself and shows it next to the on-chain record. That gives two independent checks: one in the VM, one on your machine. At the time of writing, FairDrop has 2 of 2 audited rounds passing and Tavern21 has 5 of 5.
 
-If you're building something fair on Gno and want it on this board, the check is usually about 30 lines in `r/clarion/audit`. Open an issue.
+If you're building something fair on Gno and want it on this board, the check is usually about 30 lines in `r/clarion/audit_v2`. Open an issue.
 
 ## The Attack Lab
 

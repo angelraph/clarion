@@ -6,11 +6,13 @@ import Reveal from "@/components/Reveal";
 export const metadata = { title: "Developer Hub — Clarion" };
 
 const REALM_ROWS = [
-  { name: "Beacon v5", path: REALMS.beaconV5, note: "Bonded randomness: Request / Join / Reveal / Fulfill / GetRandomness" },
-  { name: "Oracle v3", path: REALMS.oracleV3, note: "Staked prices: Stake / Submit / GetPrice / GetPriceAt / Slash" },
-  { name: "Settle", path: REALMS.settle, note: "YES/NO for markets: Resolve(symbol, threshold, closeHeight)" },
-  { name: "Audit", path: REALMS.audit, note: "Fairness auditor: Audit(target, round) / Certified" },
+  { name: "Beacon v6", path: REALMS.beaconV6, note: "Bonded randomness: Request / Join / Reveal / Fulfill / GetRandomness. Withheld bonds are burned" },
+  { name: "Oracle v4", path: REALMS.oracleV4, note: "Staked prices: Stake / Submit / GetPrice / GetPriceAt / Slash. 90% of a slash is burned" },
+  { name: "Settle v2", path: REALMS.settleV2, note: "YES/NO for markets: Resolve(symbol, threshold, closeHeight), reads oracle v4" },
+  { name: "Audit v2", path: REALMS.auditV2, note: "Fairness auditor: Audit(target, round) / Certified" },
   { name: "Registry", path: REALMS.registry, note: "Adoption leaderboard" },
+  { name: "Beacon v5 (history)", path: REALMS.beaconV5, note: "Previous generation; holds the first real round, request #1" },
+  { name: "Oracle v3 (history)", path: REALMS.oracleV3, note: "Previous generation, still readable" },
   { name: "Beacon v4 (history)", path: REALMS.beacon, note: "Earlier generation, still readable" },
   { name: "Oracle v2 (history)", path: REALMS.oracle, note: "Earlier generation, still readable" },
   { name: "Demo: Dice", path: REALMS.dice, note: "Example consumer realm" },
@@ -54,7 +56,7 @@ export default function DevelopersPage() {
           <div className="card p-6">
             <h2 className="font-medium">Request randomness</h2>
             <pre className="scrollbar-thin mono mt-3 overflow-x-auto rounded-lg bg-[var(--surface-raised)] p-4 text-[12.5px] leading-relaxed">
-{`import beacon "${REALMS.beaconV5}"
+{`import beacon "${REALMS.beaconV6}"
 
 // stakeAtRisk: what a cheater could win from this roll.
 // The beacon won't fulfill until bonds outweigh it.
@@ -74,7 +76,7 @@ func Claim(id uint64) ([32]byte, bool) {
           <div className="card p-6">
             <h2 className="font-medium">Read a price feed</h2>
             <pre className="scrollbar-thin mono mt-3 overflow-x-auto rounded-lg bg-[var(--surface-raised)] p-4 text-[12.5px] leading-relaxed">
-{`import oracle "${REALMS.oracleV3}"
+{`import oracle "${REALMS.oracleV4}"
 
 // ok is false below quorum or if every sample is stale.
 func Above(symbol string, strike int64) bool {
@@ -130,7 +132,7 @@ func AfterSettle(cur realm) {
               The first answer for a question is final and anyone can re-check it in the Proof Room.
             </p>
             <pre className="scrollbar-thin mono mt-3 overflow-x-auto rounded-lg bg-[var(--surface-raised)] p-4 text-[12.5px] leading-relaxed">
-{`import "${REALMS.settle}"
+{`import settle "${REALMS.settleV2}"
 
 func Close(cur realm) bool {
     yes, _, _ := settle.Resolve(cross(cur),

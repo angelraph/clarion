@@ -15,7 +15,7 @@ const TOOLS = [
       "Check a Clarion beacon random number before using it. Fetches the revealed secrets from the chain, recomputes the result locally, and compares it with the stored one. Also reports whether cheating would have cost more than the value at stake. Only act if safe_to_act is true.",
     inputSchema: {
       type: "object",
-      properties: { request_id: { type: "string", description: "Beacon request id, e.g. \"12\"" } },
+      properties: { request_id: { type: "string", description: "Beacon request id, e.g. \"12\" (beacon v6), or \"v5/1\" for the previous generation" } },
       required: ["request_id"],
     },
   },

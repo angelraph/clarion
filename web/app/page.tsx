@@ -50,13 +50,13 @@ function Title({ eyebrow, lead, rest }: { eyebrow: string; lead: string; rest: s
   );
 }
 
-const SETTLE_SNIPPET = `import "${REALMS.settle}"
+const SETTLE_SNIPPET = `import settle "${REALMS.settleV2}"
 
 // Did GNOT close above $1.20 at block 1,710,000?
 yes, price, _ := settle.Resolve(cross(cur),
     "GNOT/USD", 120_000_000, 1710000)`;
 
-const BEACON_SNIPPET = `import beacon "${REALMS.beaconV5}"
+const BEACON_SNIPPET = `import beacon "${REALMS.beaconV6}"
 
 // 3 GNOT rides on this roll; ask for 2+ revealers.
 id, _, _ := beacon.Request(cross(cur), 3_000_000, 2)

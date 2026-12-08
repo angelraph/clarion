@@ -12,7 +12,7 @@ import {
 import BeaconExplorer from "@/components/BeaconExplorer";
 import BeaconLiveCard from "@/components/BeaconLiveCard";
 import Reveal from "@/components/Reveal";
-import BeaconV5Table from "@/components/BeaconV5Table";
+import BeaconTable from "@/components/BeaconTable";
 
 export const metadata = { title: "Randomness Beacon — Clarion" };
 
@@ -61,14 +61,20 @@ export default function BeaconPage() {
       <TestnetBanner />
       <div className="max-w-6xl px-8 py-10">
         <SectionHeading
-          eyebrow="r/clarion/beacon"
+          eyebrow="r/clarion/beacon/v6"
           title="Randomness Beacon"
           body="Request now, fulfill once the block window has passed. Every input that produced a result — the block range, any revealed pool secrets — is public, so anyone can recompute it and check it against the inputs."
         />
 
         <Suspense fallback={<div className="card mb-10 h-40 animate-pulse" />}>
           <div className="mb-10">
-            <BeaconV5Table />
+            <BeaconTable gen="v6" />
+          </div>
+        </Suspense>
+
+        <Suspense fallback={<div className="card mb-10 h-40 animate-pulse" />}>
+          <div className="mb-10">
+            <BeaconTable gen="v5" />
           </div>
         </Suspense>
 
@@ -93,14 +99,15 @@ export default function BeaconPage() {
             <div className="card p-6">
               <h2 className="font-medium">Call it from your own realm</h2>
               <pre className="scrollbar-thin mono mt-3 overflow-x-auto rounded-lg bg-[var(--surface-raised)] p-3 text-[12px] leading-relaxed">
-{`import "${REALMS.beacon}"
+{`import beacon "${REALMS.beaconV6}"
 
-id, fulfillAt := beacon.Request(cross(cur))
-// … once fulfillAt has passed:
+// stakeAtRisk: what rides on the result, in ugnot
+id, _, _ := beacon.Request(cross(cur), stakeAtRisk, 3)
+// … once enough bonded revealers have revealed:
 result, ok := beacon.GetRandomness(id)`}
               </pre>
               <a
-                href={gnowebUrl(REALMS.beacon)}
+                href={gnowebUrl(REALMS.beaconV6)}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-3 inline-block text-sm text-[var(--accent-cyan)]"

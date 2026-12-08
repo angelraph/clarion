@@ -26,8 +26,8 @@ export default function CertifiedPage() {
               <h2 className="font-medium">Audited on-chain, too</h2>
               <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
                 The browser check is one half. The other half is{" "}
-                <a href={gnowebUrl(REALMS.audit)} className="underline" target="_blank" rel="noreferrer">
-                  r/clarion/audit
+                <a href={gnowebUrl(REALMS.auditV2)} className="underline" target="_blank" rel="noreferrer">
+                  r/clarion/audit/v2
                 </a>
                 , a realm that imports FairDrop&apos;s and Tavern21&apos;s deployed code. Anyone can call{" "}
                 <span className="mono">Audit(&quot;fairdrop&quot;, 1)</span>, and the Gno VM itself re-runs the draw from that

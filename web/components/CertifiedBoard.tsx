@@ -30,13 +30,29 @@ type Row = {
 
 const TAVERN_WINDOW = 10;
 
+async function readAudit(realm: string, target: string) {
+  const t = parseTuple(await queryEval(realm, `GetTarget(${JSON.stringify(target)})`));
+  if (t[1]?.value !== "true") return null;
+  const [, , , audits, passed, failed, , certified] = t[0].value.split("|");
+  return { audits, passed, failed, certified: certified === "true" };
+}
+
+// audit/v2 is current. Until it has audits of its own, show the record
+// earned on audit v1, labelled as such.
 async function onchainRecord(target: string): Promise<string> {
   try {
-    const t = parseTuple(await queryEval(REALMS.audit, `GetTarget(${JSON.stringify(target)})`));
-    if (t[1]?.value !== "true") return "not tracked";
-    const [, , , audits, passed, failed, , certified] = t[0].value.split("|");
-    if (audits === "0") return "no on-chain audits yet";
-    return `${passed} passed, ${failed} failed, ${audits} audits${certified === "true" ? " · Certified" : ""}`;
+    let rec = await readAudit(REALMS.auditV2, target);
+    let note = "";
+    if (!rec || rec.audits === "0") {
+      const old = await readAudit(REALMS.audit, target).catch(() => null);
+      if (old && old.audits !== "0") {
+        rec = old;
+        note = " (audit v1)";
+      }
+    }
+    if (!rec) return "not tracked";
+    if (rec.audits === "0") return "no on-chain audits yet";
+    return `${rec.passed} passed, ${rec.failed} failed, ${rec.audits} audits${rec.certified ? " · Certified" : ""}${note}`;
   } catch {
     return "audit realm not deployed yet";
   }

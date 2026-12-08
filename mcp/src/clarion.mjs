@@ -12,10 +12,16 @@ const DEPLOYER = "g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0";
 const BASE = `gno.land/r/${DEPLOYER}/clarion`;
 
 export const REALMS = {
-  beacon: process.env.CLARION_BEACON ?? `${BASE}/beacon/v5`,
-  oracle: process.env.CLARION_ORACLE ?? `${BASE}/oracle/v3`,
-  settle: process.env.CLARION_SETTLE ?? `${BASE}/settle`,
+  beacon: process.env.CLARION_BEACON ?? `${BASE}/beacon/v6`,
+  // Previous generation, still live: "v5/1" style ids are checked here,
+  // and so is a plain id that doesn't exist on v6.
+  beaconV5: `${BASE}/beacon/v5`,
+  oracle: process.env.CLARION_ORACLE ?? `${BASE}/oracle/v4`,
+  settle: process.env.CLARION_SETTLE ?? `${BASE}/settle/v2`,
 };
+
+// Each beacon generation hashes its own domain tag into the result.
+const domainOf = (realm) => `clarion-${realm.match(/beacon\/(v\d+)$/)?.[1] ?? "v6"}`;
 
 // Tried in order. One endpoint being down never blocks a verification.
 export const RPCS = (process.env.CLARION_RPC ?? "https://rpc.onyx.testnets.gno.land:443")
@@ -99,7 +105,7 @@ export function combine(sources) {
   return h.digest("hex");
 }
 
-/** oracle/v3 weightedMedian: sort by price then address, first price where
+/** oracle/v4 weightedMedian (same as v3): sort by price then address, first price where
  * cumulative weight reaches half the total. BigInt so nothing can overflow. */
 export function weightedMedian(points) {
   if (points.length === 0) return null;
@@ -130,17 +136,24 @@ const gnot = (v) => {
 // ---------- verifications ----------
 
 export async function verifyRandomness(requestId) {
-  const id = String(requestId).trim();
-  if (!/^\d+$/.test(id)) throw new Error("request_id must be a non-negative integer");
-  const record = stringOk(await qeval(REALMS.beacon, `GetRequest(${id})`));
-  if (record === null) {
-    return { verified: false, safe_to_act: false, reason: `request ${id} does not exist on ${REALMS.beacon}` };
+  const m = String(requestId).trim().match(/^(?:(v5|v6)[/-])?(\d+)$/i);
+  if (!m) throw new Error('request_id must be a non-negative integer, optionally prefixed like "v5/1"');
+  const id = m[2];
+  let realm = m[1]?.toLowerCase() === "v5" ? REALMS.beaconV5 : REALMS.beacon;
+  let record = stringOk(await qeval(realm, `GetRequest(${id})`));
+  if (record === null && !m[1]) {
+    realm = REALMS.beaconV5;
+    record = stringOk(await qeval(realm, `GetRequest(${id})`));
   }
+  if (record === null) {
+    return { verified: false, safe_to_act: false, reason: `request ${id} does not exist on ${m[1] ? realm : REALMS.beacon}` };
+  }
+  const domain = domainOf(realm);
   const f = record.split("|");
   const [, , , consumerPkg, status, resultHex, stakeAtRisk, requiredBond, minRevealers, joined, revealed, costToBias, rechecks] = f;
   const base = {
     request_id: id,
-    realm: REALMS.beacon,
+    realm,
     status,
     consumer: consumerPkg,
     joined: Number(joined),
@@ -159,11 +172,11 @@ export async function verifyRandomness(requestId) {
     };
   }
 
-  const reveals = stringOk(await qeval(REALMS.beacon, `GetReveals(${id})`)) ?? "";
+  const reveals = stringOk(await qeval(realm, `GetReveals(${id})`)) ?? "";
   const pairs = reveals ? reveals.split(",") : [];
   const addrs = pairs.map((p) => p.slice(0, p.indexOf("=")));
   const sortedOk = addrs.every((a, i) => i === 0 || addrs[i - 1] < a);
-  const sources = [Buffer.from(`clarion-v5|${id}`, "utf-8")];
+  const sources = [Buffer.from(`${domain}|${id}`, "utf-8")];
   for (const p of pairs) sources.push(Buffer.from(p.slice(p.indexOf("=") + 1), "hex"));
   const recomputed = combine(sources);
   const match = sortedOk && recomputed === resultHex && pairs.length === Number(revealed);
@@ -186,7 +199,7 @@ export async function verifyRandomness(requestId) {
     onchain_rechecks: Number(rechecks || 0),
     how: [
       `Read ${pairs.length} revealed secret(s) from GetReveals(${id}), in ascending address order${sortedOk ? "" : " (ORDER WRONG)"}.`,
-      `Computed sha256 over length-prefixed ["clarion-v5|${id}", ...secrets] locally.`,
+      `Computed sha256 over length-prefixed ["${domain}|${id}", ...secrets] locally.`,
       match ? "Local result equals the stored result." : `Local result ${recomputed} does NOT equal stored ${resultHex}.`,
       guaranteeHolds
         ? `Biasing it would have cost at least ${gnot(cost)}, more than the ${gnot(stake)} at stake.`

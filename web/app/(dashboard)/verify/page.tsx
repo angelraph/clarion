@@ -47,9 +47,9 @@ export default function VerifyPage() {
             <h2 className="font-medium">What a match does and doesn&apos;t prove</h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
               A match proves the published number is exactly what its public inputs produce, not something swapped in later.
-              Unpredictability is a separate question, and it&apos;s the one beacon v5 is built around. In any commit-reveal
-              scheme the last revealer can choose to stay silent. In v5 that choice costs them a bond larger than everything
-              riding on the result, joins close before anyone reveals, and a request without enough honest reveals fails openly
+              Unpredictability is a separate question, and it&apos;s the one the beacon is built around. In any commit-reveal
+              scheme the last revealer can choose to stay silent. Here that choice burns a bond larger than everything riding
+              on the result, joins close before anyone reveals, and a request without enough honest reveals fails openly
               instead of publishing a weak number. Each beacon proof above shows its own numbers: the value at stake, and the
               cheapest attack.
             </p>
