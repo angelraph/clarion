@@ -14,6 +14,7 @@
 #   scripts/live-v6.sh            everything, about 10 minutes
 #   scripts/live-v6.sh <step>     one step: fund open join reveal fulfill feed settle audit show
 #   scripts/live-v6.sh check      no password, no transactions: checks keys, balances and maths
+#   scripts/live-v6.sh again      closes rounds left open by an interrupted run, then runs everything
 #
 # Each step saves what the next one needs in .live-v6/state, so if something
 # stops halfway, run the remaining steps by name.
@@ -59,16 +60,34 @@ tx() {
   for a in "$@"; do argflags="$argflags -args $a"; done
   sendflag=""
   [ "$send" != "-" ] && sendflag="-send $send"
-  out=$(printf '%s\n' "$PASS" | gnokey maketx call -pkgpath "$pkg" -func "$fn" $argflags $sendflag \
-    -gas-fee "$GAS_FEE" -gas-wanted 40000000 -chainid "$CHAINID" -remote "$REMOTE" \
-    -insecure-password-stdin -broadcast "$k" 2>&1) || true
-  if ! printf '%s' "$out" | grep -q "OK!"; then
-    echo "FAILED: $k -> $fn $*" >&2
-    printf '%s\n' "$out" | grep -iE "error|panic|msg" | head -5 >&2
-    exit 1
-  fi
-  printf '%s' "$out" | sed -n 's/^HEIGHT: *//p' | head -1
+  # The Onyx RPC sometimes times out. Retry those; a realm panic is final,
+  # except "already joined/revealed", which means an earlier try landed.
+  try=1
+  while :; do
+    out=$(printf '%s\n' "$PASS" | gnokey maketx call -pkgpath "$pkg" -func "$fn" $argflags $sendflag \
+      -gas-fee "$GAS_FEE" -gas-wanted 40000000 -chainid "$CHAINID" -remote "$REMOTE" \
+      -insecure-password-stdin -broadcast "$k" 2>&1) || true
+    if printf '%s' "$out" | grep -q "OK!"; then
+      printf '%s' "$out" | sed -n 's/^HEIGHT: *//p' | head -1
+      return 0
+    fi
+    if printf '%s' "$out" | grep -qE "already (joined|revealed)"; then
+      echo "  (already done on-chain, continuing)" >&2
+      height
+      return 0
+    fi
+    if printf '%s' "$out" | grep -q "clarion/" || [ "$try" -ge 5 ]; then
+      echo "FAILED: $k -> $fn $*" >&2
+      printf '%s\n' "$out" | grep -iE "error|panic|msg|clarion/" | head -8 >&2
+      exit 1
+    fi
+    echo "  network hiccup on $fn, retrying ($try/4)..." >&2
+    try=$((try + 1))
+    sleep 15
+  done
 }
+
+status_of() { q "$BEACON.GetRequest($1)" | sed 's/^("//; s/".*//' | awk -F'|' '{print $5}'; }
 
 wait_past() {
   target=$1
@@ -159,9 +178,31 @@ step_fulfill() {
     echo "== round $r (#$id): fulfil"
     tx "$ALICE" "$BEACON" Fulfill - "$id" > /dev/null
   done
-  echo "== bob re-verifies round A on-chain"
-  tx "$BOB" "$BEACON" Recheck - "$a" > /dev/null
+  for r in A B; do echo "   round $r (#$(load "round_$r")): $(status_of "$(load "round_$r")")"; done
+  if [ "$(status_of "$a")" = fulfilled ]; then
+    echo "== bob re-verifies round A on-chain"
+    tx "$BOB" "$BEACON" Recheck - "$a" > /dev/null
+  fi
   echo "   burned so far: $(q "$BEACON.Burned()")"
+}
+
+# Closes rounds from an earlier, interrupted run (they fail openly and burn
+# the silent joiners' bonds), then forgets them so new rounds can start.
+step_close() {
+  for r in A B; do
+    id=$(load "round_$r"); [ -n "$id" ] || continue
+    st=$(status_of "$id")
+    if [ "$st" = fulfilled ] || [ "$st" = failed ]; then
+      echo "== earlier round #$id is already $st"
+    else
+      set -- $(deadlines "$id"); wait_past "$2"
+      echo "== closing earlier round #$id"
+      tx "$ALICE" "$BEACON" Fulfill - "$id" > /dev/null
+      echo "   round #$id: $(status_of "$id")"
+    fi
+    save "old_round_$r" "$id"
+    save "round_$r" ""
+  done
 }
 
 step_feed() {
@@ -170,6 +211,9 @@ step_feed() {
     # No market exists for test GNOT. Use the price oracle v3's feed publishes,
     # so the two generations agree.
     price=$(q "$BASE/oracle/v3.GetPrice(\"$SYMBOL\")" | sed 's/^(\([0-9]*\).*/\1/')
+    # v3's feed goes stale when its attesters stop; fall back to the last
+    # price it published (0.03777539 on Dec 9, 2026).
+    [ -n "$price" ] && [ "$price" -gt 0 ] || price=3777539
   fi
   [ -n "$price" ] && [ "$price" -gt 0 ] || { echo "No price to report. Set CLARION_PRICE (8 decimals, e.g. 3777106 for 0.03777106)." >&2; exit 1; }
   save price "$price"
@@ -260,7 +304,8 @@ deadlines_on() { q "$1.GetRequest($2)" | sed 's/^("//; s/".*//' | awk -F'|' '{pr
 step="${1:-all}"
 case "$step" in
   all) step_fund; step_open; step_join; step_reveal; step_fulfill; step_feed; step_settle; step_audit; step_show ;;
-  fund|open|join|reveal|fulfill|feed|settle|audit|show|check) "step_$step" ;;
+  again) step_close; step_fund; step_open; step_join; step_reveal; step_fulfill; step_feed; step_settle; step_audit; step_show ;;
+  fund|open|join|reveal|fulfill|feed|settle|audit|show|check|close) "step_$step" ;;
   *) echo "Unknown step: $step" >&2; exit 1 ;;
 esac
 echo "LIVE_V6_DONE ($step)"
