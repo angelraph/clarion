@@ -102,6 +102,23 @@ test("price recomputes from stake-weighted samples", async () => {
   assert.equal(r.price, "2.1");
 });
 
+test("price falls back to oracle v3 while v4 has no quorum", async () => {
+  const v3 = oracleChain("210000000");
+  setTransport(async (path, data) => {
+    if (data.includes("/oracle/v4.")) {
+      if (data.includes("GetPrice(")) return `(0 int64)\n(0 int)\n(false bool)`;
+      if (data.includes("GetSubmissions(")) return `("" string)\n(false bool)`;
+      if (data.includes("SecurityMargin(")) return `(0 int64)\n(0 int64)`;
+    }
+    return v3(path, data);
+  });
+  const r = await verifyPrice("GNOT/USD");
+  assert.equal(r.verified, true);
+  assert.match(r.realm, /oracle\/v3$/);
+  const pinned = await verifyPrice("v4/GNOT/USD");
+  assert.equal(pinned.verified, false);
+});
+
 test("a wrong published price is caught", async () => {
   setTransport(oracleChain("900000000"));
   const r = await verifyPrice("GNOT/USD");

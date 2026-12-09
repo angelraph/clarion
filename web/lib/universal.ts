@@ -224,13 +224,28 @@ export function weightedMedian(pts: Pt[]): bigint | null {
   return s[s.length - 1].price;
 }
 
-export async function verifyOracle(symbol: string): Promise<ProofResult | null> {
+// Oracle v4 is current. Until it has a fresh quorum for a symbol, the
+// check falls back to oracle v3, which keeps running feeds of its own.
+// "v3/GNOT/USD" or "v4/GNOT/USD" picks a generation explicitly.
+export async function verifyOracle(rawSymbol: string): Promise<ProofResult | null> {
+  const m = rawSymbol.trim().match(/^(?:(v3|v4)\/)?(.+)$/i);
+  const symbol = m?.[2] ?? rawSymbol;
   if (!/^[A-Za-z0-9/_.-]{1,32}$/.test(symbol)) throw new Error("That doesn't look like a feed symbol.");
+  const pinned = m?.[1]?.toLowerCase();
+  if (pinned) return verifyOracleOn(pinned === "v3" ? "v3" : "v4", symbol);
+  const current = await verifyOracleOn("v4", symbol);
+  if (current && current.verdict !== "pending") return current;
+  const previous = await verifyOracleOn("v3", symbol);
+  return previous && previous.verdict !== "pending" ? previous : current ?? previous;
+}
+
+async function verifyOracleOn(gen: "v3" | "v4", symbol: string): Promise<ProofResult | null> {
+  const realm = gen === "v3" ? REALMS.oracleV3 : REALMS.oracleV4;
   const q = JSON.stringify(symbol);
   const [priceRaw, subsRaw, marginRaw] = await Promise.all([
-    queryEval(REALMS.oracleV4, `GetPrice(${q})`),
-    queryEval(REALMS.oracleV4, `GetSubmissions(${q})`),
-    queryEval(REALMS.oracleV4, `SecurityMargin(${q})`),
+    queryEval(realm, `GetPrice(${q})`),
+    queryEval(realm, `GetSubmissions(${q})`),
+    queryEval(realm, `SecurityMargin(${q})`),
   ]);
   const subs = stringOk(subsRaw);
   if (subs === null) return null;
@@ -257,9 +272,9 @@ export async function verifyOracle(symbol: string): Promise<ProofResult | null> 
   const match = published !== null && local === published;
   return {
     kind: "oracle",
-    id: symbol,
-    title: `Clarion oracle: ${symbol}`,
-    realm: REALMS.oracleV4,
+    id: gen === "v4" ? symbol : `${gen}/${symbol}`,
+    title: `Clarion oracle ${gen}: ${symbol}`,
+    realm,
     verdict: published === null ? "pending" : match ? "verified" : "mismatch",
     headline:
       published === null

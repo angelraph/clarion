@@ -16,6 +16,7 @@ export const REALMS = {
   // Previous generation, still live: "v5/1" style ids are checked here,
   // and so is a plain id that doesn't exist on v6.
   beaconV5: `${BASE}/beacon/v5`,
+  oracleV3: `${BASE}/oracle/v3`,
   oracle: process.env.CLARION_ORACLE ?? `${BASE}/oracle/v4`,
   settle: process.env.CLARION_SETTLE ?? `${BASE}/settle/v2`,
 };
@@ -208,13 +209,25 @@ export async function verifyRandomness(requestId) {
   };
 }
 
+// Oracle v4 is current; until it has a fresh quorum for a symbol, fall back
+// to oracle v3, which keeps feeds of its own. "v3/GNOT/USD" pins v3.
 export async function verifyPrice(symbol) {
-  const sym = String(symbol).trim();
+  const m = String(symbol).trim().match(/^(?:(v3|v4)\/)?(.+)$/i);
+  const sym = m[2];
   if (!/^[A-Za-z0-9/_.-]{1,32}$/.test(sym)) throw new Error("bad symbol");
+  const pinned = m[1]?.toLowerCase();
+  if (pinned) return verifyPriceOn(pinned === "v3" ? REALMS.oracleV3 : REALMS.oracle, sym);
+  const current = await verifyPriceOn(REALMS.oracle, sym);
+  if (current.verified || current.reason === undefined) return current;
+  const previous = await verifyPriceOn(REALMS.oracleV3, sym);
+  return previous.verified ? previous : current;
+}
+
+async function verifyPriceOn(realm, sym) {
   const q = JSON.stringify(sym);
-  const priceT = parseTuple(await qeval(REALMS.oracle, `GetPrice(${q})`));
-  const subs = stringOk(await qeval(REALMS.oracle, `GetSubmissions(${q})`));
-  const marginT = parseTuple(await qeval(REALMS.oracle, `SecurityMargin(${q})`));
+  const priceT = parseTuple(await qeval(realm, `GetPrice(${q})`));
+  const subs = stringOk(await qeval(realm, `GetSubmissions(${q})`));
+  const marginT = parseTuple(await qeval(realm, `SecurityMargin(${q})`));
 
   const ok = priceT[2]?.value === "true";
   const onchain = ok ? BigInt(priceT[0].value) : null;
@@ -229,7 +242,7 @@ export async function verifyPrice(symbol) {
   const loss = BigInt(marginT[1]?.value ?? "0");
   return {
     symbol: sym,
-    realm: REALMS.oracle,
+    realm,
     verified: match,
     safe_to_act: match,
     price: onchain === null ? null : fixed(onchain),
