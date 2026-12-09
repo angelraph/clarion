@@ -66,4 +66,4 @@ This hackathon had more than seven prediction markets, each with its own resolut
 
 ## Current state
 
-Oracle v3 has a live GNOT/USD feed: three attesters with 10 GNOT staked each. Oracle v4 and Settle v2 are deployed but have no feed of their own yet. Until v4 reaches a quorum for a symbol, the Proof Room and the MCP server check v3's feed instead and say so (write `v4/GNOT/USD` to check v4 only). Seeding v4 is on the list in the [README](README.md#whats-next).
+Oracle v3 has a live GNOT/USD feed: three attesters with 10 GNOT staked each. Oracle v4 and Settle v2 are deployed but have no feed of their own yet. Until v4 reaches a quorum for a symbol, the Proof Room and the MCP server check v3's feed instead and say so (write `v4/GNOT/USD` to check v4 only). `scripts/live-v6.sh` can seed a demo feed on v4 from the project's own three test wallets (see [DEPLOY.md](DEPLOY.md#live-activity-on-v6)). That shows the mechanics working end to end. It isn't three independent attesters, since one person controls all three wallets.

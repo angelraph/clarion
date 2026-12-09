@@ -24,6 +24,17 @@ The deploy scripts ask for the key password once (it's never stored in the repo)
 
 **Deploying under your own namespace:** change `CLARION_ADDR`, and also update every `gnomod.toml` module path and every `gno.land/...` import. They have to match exactly.
 
+### Live activity on v6
+
+```sh
+scripts/live-v6.sh check   # no password, no transactions: keys, balances, commit maths
+scripts/live-v6.sh         # the full run, about 10 minutes
+```
+
+It uses the `clarion-deployer`, `clarion-alice` and `clarion-bob` keys (one shared password) to run two beacon v6 rounds: an honest one, and one where bob joins and stays silent so his bond is burned. Then it stakes the three wallets on oracle v4 as a demo GNOT/USD feed, resolves a Settle v2 market from it, and runs audit v2 over both rounds, the resolution, FairDrop and Tavern21. If it stops halfway, run the remaining steps by name (`open`, `join`, `reveal`, `fulfill`, `feed`, `settle`, `audit`, `show`); state is kept in `.live-v6/`.
+
+The demo feed comes from three wallets one person controls, so it shows the mechanics, not independent price discovery.
+
 ### Changing parameters
 
 Beacon and oracle parameters (v5/v3 and later) change only through the timelock:
