@@ -5,8 +5,12 @@
 #   scripts/deploy-mainnet.sh check      no password: balance and what's already deployed
 #   scripts/deploy-mainnet.sh simulate   signs and simulates each deploy, sends nothing
 #   scripts/deploy-mainnet.sh            deploys whatever is missing, then the registry allowlist
+#   scripts/deploy-mainnet.sh allowlist  the registry allowlist, once the registry is enabled
 #   scripts/deploy-mainnet.sh audit      audit v2, once FairDrop and Tavern21 are on mainnet
 #
+# Mainnet reviews every new package before enabling it (status at
+# https://gpas.gno.land). A package in review is not queryable yet, so DON'T
+# rerun the full deploy while packages are pending: it would send them again.
 # Mainnet package paths are permanent, so anything already there is skipped.
 # Every deploy locks a storage deposit (100 ugnot per byte); -max-deposit caps it.
 set -e
@@ -92,6 +96,15 @@ case "$step" in
     call "$R/registry" AddRecorder "$R/settle/v2"
     echo "balance after: $(balance)ugnot"
     echo "DEPLOY_MAINNET_DONE"
+    ;;
+  allowlist)
+    # Mainnet holds new packages for review (https://gpas.gno.land) before
+    # enabling them, so the allowlist calls at the end of a deploy fail until
+    # the registry is live. Rerun just these once it is.
+    exists "$R/registry" || { echo "The registry isn't enabled on mainnet yet; see https://gpas.gno.land" >&2; exit 1; }
+    call "$R/registry" AddRecorder "$R/beacon/v6"
+    call "$R/registry" AddRecorder "$R/settle/v2"
+    echo "DEPLOY_MAINNET_ALLOWLIST_DONE"
     ;;
   audit)
     for d in $AUDIT_DEPS; do exists "$d" || { echo "Not on mainnet yet: $d. Audit v2 can't deploy until it is." >&2; exit 1; }; done
