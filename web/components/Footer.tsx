@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LIVE, LIVE_NET } from "@/lib/config";
 
 const COLS = [
   {
@@ -34,8 +35,8 @@ export default function Footer() {
         <div className="max-w-xs">
           <div className="font-display text-3xl">Clarion</div>
           <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">
-            Randomness and prices for Gno.land that you can check yourself. Every number on this site is read live from the
-            Onyx testnet.
+            Randomness and prices for Gno.land that you can check yourself. Every number on this site is read live from{" "}
+            {LIVE_NET === "mainnet" ? "Gno.land mainnet, and history from the Onyx testnet." : "the Onyx testnet."}
           </p>
         </div>
         {COLS.map((c) => (
@@ -63,7 +64,7 @@ export default function Footer() {
       </div>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] px-5 py-6 text-xs text-[var(--dim)]">
         <span>Built for the Gnome Tavern hackathon on Gno.land.</span>
-        <span className="mono">onyx-1 · testnet</span>
+        <span className="mono">{LIVE.chainId} · {LIVE.short}</span>
       </div>
     </footer>
   );

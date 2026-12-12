@@ -11,7 +11,7 @@ import TamperToy from "@/components/landing/TamperToy";
 import StatCounter from "@/components/StatCounter";
 import Reveal from "@/components/Reveal";
 import { fetchSummaryStats } from "@/lib/stats";
-import { REALMS } from "@/lib/config";
+import { REALMS, LIVE_NET } from "@/lib/config";
 
 async function LiveStats() {
   // A live chain read at request time; it must not hold back the static shell.
@@ -143,7 +143,11 @@ export default function Home() {
               <ul className="space-y-3 text-[15px] leading-relaxed text-[var(--dim)]">
                 <li>Gno has no chain-level entropy. Unpredictability comes from the bonded pool, so a request needs at least two revealers.</li>
                 <li>Stake makes collusion expensive, not impossible. The security margin on each feed says exactly how expensive.</li>
-                <li>This runs on the Onyx testnet. Test GNOT has no value and the chain can reset.</li>
+                <li>
+                  {LIVE_NET === "mainnet"
+                    ? "The current realms are on mainnet, but the oracle has no mainnet attesters yet, so price checks still fall back to the testnet feed."
+                    : "This runs on the Onyx testnet. Test GNOT has no value and the chain can reset."}
+                </li>
               </ul>
             </div>
           </Reveal>

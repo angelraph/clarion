@@ -55,7 +55,7 @@ function BeaconVerifier() {
         setResult(r);
       }
     } catch {
-      setError("Could not reach the Onyx testnet RPC — try again in a moment.");
+      setError("Could not reach the chain's RPC — try again in a moment.");
     } finally {
       setLoading(false);
     }
@@ -130,7 +130,7 @@ function OracleVerifier() {
         setResult(r);
       }
     } catch {
-      setError("Could not reach the Onyx testnet RPC — try again in a moment.");
+      setError("Could not reach the chain's RPC — try again in a moment.");
     } finally {
       setLoading(false);
     }

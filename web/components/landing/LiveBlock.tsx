@@ -2,11 +2,11 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { ONYX_RPC } from "@/lib/gno";
+import { LIVE, LIVE_NET } from "@/lib/config";
 
 async function latestHeight(): Promise<number | null> {
   try {
-    const res = await fetch(ONYX_RPC, {
+    const res = await fetch(LIVE.rpc, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "status", params: {} }),
@@ -65,7 +65,7 @@ export default function LiveBlock() {
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--good)] opacity-60" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--good)]" />
       </span>
-      <span>Live on Onyx</span>
+      <span>{LIVE_NET === "mainnet" ? "Live on Gno.land mainnet" : "Live on Onyx"}</span>
       <span className="h-3 w-px bg-white/15" />
       <span className="mono text-[var(--foreground)]">
         block {h === null ? "…" : <Rolling value={h.toLocaleString("en-US")} />}

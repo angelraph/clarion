@@ -24,6 +24,23 @@ The deploy scripts ask for the key password once (it's never stored in the repo)
 
 **Deploying under your own namespace:** change `CLARION_ADDR`, and also update every `gnomod.toml` module path and every `gno.land/...` import. They have to match exactly.
 
+### Mainnet
+
+The hackathon requires the build on Gno.land mainnet (`gnoland-1`), deployed by the same key as on testnet. `scripts/deploy-mainnet.sh` deploys the current generation at the same paths as on testnet, so the code on mainnet is exactly what was tested here:
+
+```sh
+scripts/deploy-mainnet.sh check      # no password: balance and what's already on mainnet
+scripts/deploy-mainnet.sh simulate   # signs and simulates each deploy, sends nothing
+scripts/deploy-mainnet.sh            # deploys what's missing, then the registry allowlist
+scripts/deploy-mainnet.sh audit      # audit v2, once FairDrop and Tavern21 are on mainnet
+```
+
+Mainnet paths are permanent, so anything already there is skipped. Each deploy locks a storage deposit (100 ugnot per byte of code and state), capped at 20 GNOT per package by `-max-deposit`.
+
+Audit v2 imports FairDrop's and Tavern21's realms, which aren't on mainnet yet, so it waits for them.
+
+The site and the MCP server read the current generation from mainnet when `NEXT_PUBLIC_CLARION_NETWORK=mainnet` (site) or `CLARION_NETWORK=mainnet` (MCP) is set, or once the default in `web/lib/config.ts` and `mcp/src/clarion.mjs` says so. Older generations and other teams' realms only exist on testnet and are always read there.
+
 ### Live activity on v6
 
 ```sh

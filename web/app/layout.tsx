@@ -18,7 +18,7 @@ const mono = JetBrains_Mono({ variable: "--font-jbmono", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Clarion | Randomness and prices you can check yourself",
   description:
-    "A bonded randomness beacon, a staked price oracle and a fairness auditor for Gno.land. Every result can be recomputed in your browser. Live on the Onyx testnet.",
+    "A bonded randomness beacon, a staked price oracle and a fairness auditor for Gno.land. Every result can be recomputed in your browser. Live on Gno.land.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

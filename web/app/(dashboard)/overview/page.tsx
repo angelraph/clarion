@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { fetchOverview } from "@/lib/overview";
-import { REALMS, gnowebUrl } from "@/lib/config";
+import { REALMS, gnowebUrl, LIVE_NET } from "@/lib/config";
 import {
   SectionHeading,
   StatCard,
@@ -55,7 +55,7 @@ async function OverviewContent() {
               ? `${(Number(data.deployerBalance.replace("ugnot", "")) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 })} GNOT`
               : data.deployerBalance || "—"
           }
-          sub="dev-only testnet key"
+          sub={LIVE_NET === "mainnet" ? "deploy key, on mainnet" : "dev-only testnet key"}
         />
       </div>
 
@@ -152,7 +152,7 @@ export default function OverviewPage() {
         <SectionHeading
           eyebrow="Network status"
           title="Overview"
-          body="A live snapshot pulled directly from every Clarion realm on Onyx — refresh the page and it refreshes the data."
+          body="A live snapshot pulled directly from every Clarion realm on-chain — refresh the page and it refreshes the data."
         />
         <Suspense fallback={<OverviewFallback />}>
           <OverviewContent />

@@ -149,3 +149,25 @@ test("stdio server answers initialize and tools/list", async () => {
   assert.equal(msgs[0].result.serverInfo.name, "clarion");
   assert.deepEqual(msgs[1].result.tools.map((t) => t.name), ["verify_randomness", "get_verified_price", "verify_settlement"]);
 });
+
+test("on mainnet, the current generation is read from mainnet and history from testnet", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const src = new URL("../src/clarion.mjs", import.meta.url).href;
+  const code = `import(${JSON.stringify(src)}).then((m) => console.log(JSON.stringify([
+    m.rpcsFor(m.REALMS.beacon + ".GetRequest(1)")[0],
+    m.rpcsFor(m.REALMS.oracle + ":GNOT/USD")[0],
+    m.rpcsFor(m.REALMS.beaconV5 + ".GetRequest(1)")[0],
+    m.rpcsFor(m.REALMS.oracleV3 + '.GetPrice("GNOT/USD")')[0],
+  ])))`;
+  const run = (net) => {
+    const env = { ...process.env, CLARION_NETWORK: net };
+    delete env.CLARION_RPC;
+    delete env.NODE_TEST_CONTEXT; // else the child reports to the test runner instead of stdout
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", code], { env, encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  const M = "https://rpc.gno.land:443", T = "https://rpc.onyx.testnets.gno.land:443";
+  assert.deepEqual(run("mainnet"), [M, M, T, T]);
+  assert.deepEqual(run("testnet"), [T, T, T, T]);
+});

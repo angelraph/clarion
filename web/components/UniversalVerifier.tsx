@@ -15,7 +15,7 @@ const VERDICT_STYLE: Record<ProofResult["verdict"], { cls: string; icon: string 
 function friendly(e: unknown): string {
   const msg = e instanceof Error ? e.message : String(e);
   if (msg.startsWith("vm:")) return "That realm isn't answering this query yet (it may not be deployed).";
-  if (msg.toLowerCase().includes("fetch")) return "Couldn't reach the Onyx testnet RPC. Try again in a moment.";
+  if (msg.toLowerCase().includes("fetch")) return "Couldn't reach the chain's RPC. Try again in a moment.";
   return msg;
 }
 

@@ -1,11 +1,13 @@
 // Direct ABCI queries to the Gno RPC endpoint — the same approach Memba
 // (a production Gno dApp) uses: no backend, no cache, no mock data. Every
-// read here hits the live Onyx testnet. If the chain is unreachable or a
-// realm isn't deployed yet, callers get a thrown error or null, never a
-// made-up number.
+// read here hits a live chain: mainnet for the current generation once it
+// is deployed there, testnet for history (see netOf in config.ts). If the
+// chain is unreachable or a realm isn't deployed yet, callers get a thrown
+// error or null, never a made-up number.
 
-export const ONYX_RPC = "https://rpc.onyx.testnets.gno.land:443";
-export const ONYX_CHAIN_ID = "onyx-1";
+import { LIVE, LIVE_NET, NETWORKS, netOf, type Net } from "./config";
+
+export const LIVE_RPC = LIVE.rpc;
 
 function toBase64(input: string): string {
   if (typeof window === "undefined") {
@@ -34,13 +36,11 @@ type AbciResponse = {
   error?: { message?: string };
 };
 
-// Endpoints tried in order. A flaky RPC gets one retry before a page
-// reports the chain as unreachable.
-const RPC_ENDPOINTS = [ONYX_RPC, ONYX_RPC];
-
-async function abciQuery(path: string, data: string): Promise<string> {
+// A flaky RPC gets one retry before a page reports the chain as unreachable.
+async function abciQuery(net: Net, path: string, data: string): Promise<string> {
+  const rpc = NETWORKS[net].rpc;
   let lastErr: unknown;
-  for (const rpc of RPC_ENDPOINTS) {
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
       return await abciQueryOnce(rpc, path, data);
     } catch (err) {
@@ -83,7 +83,7 @@ async function abciQueryOnce(rpc: string, path: string, data: string): Promise<s
 
 /** Fetches a realm's own Render(path) output — the same markdown gnoweb shows. */
 export async function queryRender(pkgPath: string, path = ""): Promise<string> {
-  return abciQuery("vm/qrender", `${pkgPath}:${path}`);
+  return abciQuery(netOf(pkgPath), "vm/qrender", `${pkgPath}:${path}`);
 }
 
 /** Evaluates a read-only expression against a realm, e.g. `GetPrice("GNOT/USD")`.
@@ -91,18 +91,18 @@ export async function queryRender(pkgPath: string, path = ""): Promise<string> {
  * newline — confirmed against the live RPC; gnokey's own `-data "pkg.Expr()"`
  * CLI calls use the same join, which is how this got caught. */
 export async function queryEval(pkgPath: string, expr: string): Promise<string> {
-  return abciQuery("vm/qeval", `${pkgPath}.${expr}`);
+  return abciQuery(netOf(pkgPath), "vm/qeval", `${pkgPath}.${expr}`);
 }
 
-/** Raw ugnot balance for an address, as a string (empty if unfunded/unknown). */
+/** Raw ugnot balance for an address on the live chain (empty if unfunded/unknown). */
 export async function queryBalance(address: string): Promise<string> {
-  const raw = await abciQuery(`bank/balances/${address}`, "");
+  const raw = await abciQuery(LIVE_NET, `bank/balances/${address}`, "");
   return raw.replace(/^"|"$/g, "");
 }
 
 export class GnoUnavailableError extends Error {
   constructor(cause: unknown) {
-    super("Could not reach the Onyx testnet RPC");
+    super(`Could not reach the ${LIVE.label} RPC`);
     this.cause = cause;
   }
 }

@@ -1,5 +1,6 @@
 import { SectionHeading } from "@/components/ui";
 import Reveal from "@/components/Reveal";
+import { LIVE_NET } from "@/lib/config";
 
 export const metadata = { title: "FAQ — Clarion" };
 
@@ -30,11 +31,13 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Is this live on mainnet?",
-    a: "No, and that's deliberate. The Gnome Tavern Hackathon requires a testnet deployment for submission, and Onyx testnet tokens cost nothing. Mainnet only becomes relevant for the Builder Retention Prize checkpoints after judging, which require real GNOT with real value — a decision for after there's a prize to protect.",
+    a: LIVE_NET === "mainnet"
+      ? "Yes. The current realms (registry, beacon v6, oracle v4, settle v2) are deployed on Gno.land mainnet at the same paths as on testnet, from the same key, and this site reads them there. Everything older, and the testnet rounds of other teams that the Proof Room checks, stays on the Onyx testnet and is read from there."
+      : "Not yet. Everything runs on the Onyx testnet for now, where test GNOT costs nothing. The current realms go to Gno.land mainnet at the same paths before judging.",
   },
   {
     q: "What happens if the Onyx testnet resets?",
-    a: "State resets, same as any testnet. Every number on this site is a live query, so after a reset the pages will honestly show empty or unreachable states rather than stale cached numbers, until the realms are redeployed.",
+    a: "Testnet state would be gone, and with it the older rounds. Every number on this site is a live query, so those pages would show empty or unreachable states rather than stale cached numbers. The mainnet realms aren't affected.",
   },
   {
     q: "Can I build on this right now?",
@@ -42,7 +45,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Where does this site get its data?",
-    a: "Direct JSON-RPC queries to the Onyx RPC endpoint, the same way any Gno client talks to the chain — no backend, no cache, no mock data. If a page shows an unavailable state, the chain genuinely didn't answer, not a bug in the display.",
+    a: "Direct JSON-RPC queries to the chain's public RPC endpoint (mainnet for the current realms, Onyx for history), the same way any Gno client talks to the chain — no backend, no cache, no mock data. If a page shows an unavailable state, the chain genuinely didn't answer, not a bug in the display.",
   },
 ];
 

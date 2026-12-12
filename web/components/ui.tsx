@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { LIVE_NET, NETWORKS, netOf } from "@/lib/config";
 
 export function StatCard({
   label,
@@ -111,7 +112,7 @@ export function EmptyState({ title, body }: { title: string; body: string }) {
 export function UnavailableState({ realm }: { realm: string }) {
   return (
     <EmptyState
-      title="Could not reach the Onyx testnet"
+      title={`Could not reach the ${NETWORKS[netOf(realm)].label}`}
       body={`The RPC query to ${realm} failed or timed out. This is a live network status, not a placeholder — try refreshing in a moment.`}
     />
   );
@@ -172,6 +173,14 @@ export function FilterChip({
 }
 
 export function TestnetBanner() {
+  if (LIVE_NET === "mainnet") {
+    return (
+      <div className="mono border-b border-[var(--border)] px-8 py-2 text-[11px] text-[var(--dim)]">
+        <span className="text-[var(--good)]">●</span> Gno.land mainnet · the current realms are read live from gnoland-1.
+        Older versions and other teams&apos; rounds are read from the Onyx testnet, where they live.
+      </div>
+    );
+  }
   return (
     <div className="mono border-b border-[var(--border)] px-8 py-2 text-[11px] text-[var(--dim)]">
       <span className="text-[var(--warn)]">●</span> Onyx testnet · every figure here is live, but test GNOT has no value

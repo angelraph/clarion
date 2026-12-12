@@ -34,7 +34,8 @@ Claude Desktop / Claude Code config:
 
 Optional environment variables:
 
-- `CLARION_RPC`: comma-separated RPC endpoints, tried in order. Defaults to the Onyx testnet.
+- `CLARION_NETWORK`: `mainnet` or `testnet`. On `mainnet`, beacon v6, oracle v4 and settle v2 are read from Gno.land mainnet (gnoland-1). Older generations (`v5/…`, the oracle v3 fallback) only exist on the Onyx testnet and are always read there.
+- `CLARION_RPC`: comma-separated RPC endpoints, tried in order. Overrides the routing above and sends every query there.
 - `CLARION_BEACON`, `CLARION_ORACLE`, `CLARION_SETTLE`: override the realm paths (defaults: beacon v6, oracle v4, settle v2).
 
 It's read-only. It never asks for keys and never signs anything.

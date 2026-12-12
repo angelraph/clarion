@@ -24,11 +24,25 @@ export const REALMS = {
 // Each beacon generation hashes its own domain tag into the result.
 const domainOf = (realm) => `clarion-${realm.match(/beacon\/(v\d+)$/)?.[1] ?? "v6"}`;
 
-// Tried in order. One endpoint being down never blocks a verification.
-export const RPCS = (process.env.CLARION_RPC ?? "https://rpc.onyx.testnets.gno.land:443")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
+// The current generation (beacon v6, oracle v4, settle v2) is deployed at
+// the same paths on mainnet and testnet; older generations exist only on
+// testnet. CLARION_NETWORK picks where the current generation is read from.
+export const NETWORK = process.env.CLARION_NETWORK === "mainnet" ? "mainnet"
+  : process.env.CLARION_NETWORK === "testnet" ? "testnet"
+  : "testnet";
+const MAINNET_RPC = "https://rpc.gno.land:443";
+const TESTNET_RPC = "https://rpc.onyx.testnets.gno.land:443";
+const CURRENT = [REALMS.beacon, REALMS.oracle, REALMS.settle];
+
+const list = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
+
+/** RPC endpoints for a query, tried in order. CLARION_RPC overrides all routing. */
+export function rpcsFor(data) {
+  if (process.env.CLARION_RPC) return list(process.env.CLARION_RPC);
+  // data is "<pkgpath>.<Expr>" for qeval and "<pkgpath>:<path>" for qrender.
+  const onMainnet = NETWORK === "mainnet" && CURRENT.some((p) => data.startsWith(p + ".") || data.startsWith(p + ":"));
+  return onMainnet ? [MAINNET_RPC, MAINNET_RPC] : [TESTNET_RPC, TESTNET_RPC];
+}
 
 // ---------- chain access ----------
 
@@ -41,7 +55,7 @@ export function setTransport(fn) {
 
 async function defaultTransport(path, data) {
   let lastErr;
-  for (const rpc of RPCS) {
+  for (const rpc of rpcsFor(data)) {
     try {
       const res = await fetch(rpc, {
         method: "POST",

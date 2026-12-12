@@ -35,12 +35,56 @@ export const REALMS = {
   audit: `${BASE}/audit`,
 };
 
-// "latest.testnets.gno.land" always points at whichever testnet is
-// current (per docs.gno.land/builders/getting-started), so this keeps
-// working even if Onyx is ever replaced.
-export const GNOWEB_BASE = "https://latest.testnets.gno.land";
+// Two chains. The current generation is deployed at the same paths on both;
+// everything older (beacon v4/v5, oracle v2/v3, settle/audit v1, the demos)
+// and the other teams' realms exist only on testnet, so they are always read
+// there. LIVE_NET picks where the current generation is read from.
+export type Net = "mainnet" | "testnet";
+
+export const NETWORKS: Record<Net, { rpc: string; chainId: string; gnoweb: string; label: string; short: string }> = {
+  mainnet: {
+    rpc: "https://rpc.gno.land:443",
+    chainId: "gnoland-1",
+    gnoweb: "https://gno.land",
+    label: "Gno.land mainnet",
+    short: "mainnet",
+  },
+  testnet: {
+    rpc: "https://rpc.onyx.testnets.gno.land:443",
+    chainId: "onyx-1",
+    // "latest.testnets.gno.land" always points at whichever testnet is
+    // current (per docs.gno.land/builders/getting-started).
+    gnoweb: "https://latest.testnets.gno.land",
+    label: "Onyx testnet",
+    short: "testnet",
+  },
+};
+
+export const LIVE_NET: Net =
+  process.env.NEXT_PUBLIC_CLARION_NETWORK === "testnet" ? "testnet"
+  : process.env.NEXT_PUBLIC_CLARION_NETWORK === "mainnet" ? "mainnet"
+  : "testnet";
+
+export const LIVE = NETWORKS[LIVE_NET];
+
+// Deployed on mainnet as well as testnet.
+const CURRENT_GENERATION = [
+  REALMS.registry,
+  REALMS.beaconV6,
+  REALMS.oracleV4,
+  REALMS.settleV2,
+  REALMS.auditV2,
+  `gno.land/p/${DEPLOYER_ADDRESS}/clarion/types`,
+  `gno.land/p/${DEPLOYER_ADDRESS}/clarion/beacon`,
+];
+
+/** Which chain a package is read from. */
+export function netOf(pkgPath: string): Net {
+  if (LIVE_NET === "testnet") return "testnet";
+  return CURRENT_GENERATION.includes(pkgPath) ? "mainnet" : "testnet";
+}
 
 export function gnowebUrl(pkgPath: string) {
   const sub = pkgPath.replace(/^gno\.land\//, "");
-  return `${GNOWEB_BASE}/${sub}`;
+  return `${NETWORKS[netOf(pkgPath)].gnoweb}/${sub}`;
 }

@@ -1,5 +1,5 @@
 import { REALMS, gnowebUrl } from "@/lib/config";
-import { ONYX_RPC } from "@/lib/gno";
+import { LIVE_RPC } from "@/lib/gno";
 import { SectionHeading, Table, Tr, Td, MonoHash } from "@/components/ui";
 import Reveal from "@/components/Reveal";
 
@@ -116,12 +116,12 @@ func AfterSettle(cur realm) {
               POST, base64-encoded, no backend in between.
             </p>
             <pre className="scrollbar-thin mono mt-3 overflow-x-auto rounded-lg bg-[var(--surface-raised)] p-4 text-[11.5px] leading-relaxed">
-{`curl -s ${ONYX_RPC} \\
+{`curl -s ${LIVE_RPC} \\
   -H 'Content-Type: application/json' \\
   -d '{"jsonrpc":"2.0","id":1,
        "method":"abci_query",
        "params":{"path":"vm/qrender",
-       "data":"<base64 of \\"${REALMS.oracle}:\\">"}}'`}
+       "data":"<base64 of \\"${REALMS.beaconV6}:\\">"}}'`}
             </pre>
           </div>
         </Reveal>
