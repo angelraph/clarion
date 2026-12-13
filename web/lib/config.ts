@@ -27,6 +27,10 @@ export const REALMS = {
   oracleV4: `${BASE}/oracle/v4`,
   settleV2: `${BASE}/settle/v2`,
   auditV2: `${BASE}/audit/v2`,
+  // Demos for the current generation (mainnet): dice on beacon v6, and a
+  // market that settles through settle v2.
+  diceV5: `${BASE}/demo/dice/v5`,
+  resolverV2: `${BASE}/demo/resolver/v2`,
   // Previous generation, still live and still verifiable (beacon v5 holds
   // the first real Guaranteed Fairness round, request #1).
   beaconV5: `${BASE}/beacon/v5`,
@@ -67,13 +71,16 @@ export const LIVE_NET: Net =
 
 export const LIVE = NETWORKS[LIVE_NET];
 
-// Deployed on mainnet as well as testnet.
+// Deployed on mainnet as well as testnet. Audit v2 isn't: it imports
+// FairDrop's and Tavern21's realms, which only exist on testnet, so the
+// Certified board keeps reading it there.
 const CURRENT_GENERATION = [
   REALMS.registry,
   REALMS.beaconV6,
   REALMS.oracleV4,
   REALMS.settleV2,
-  REALMS.auditV2,
+  REALMS.diceV5,
+  REALMS.resolverV2,
   `gno.land/p/${DEPLOYER_ADDRESS}/clarion/types`,
   `gno.land/p/${DEPLOYER_ADDRESS}/clarion/beacon`,
 ];

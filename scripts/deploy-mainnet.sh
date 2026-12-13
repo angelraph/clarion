@@ -6,6 +6,7 @@
 #   scripts/deploy-mainnet.sh simulate   signs and simulates each deploy, sends nothing
 #   scripts/deploy-mainnet.sh            deploys whatever is missing, then the registry allowlist
 #   scripts/deploy-mainnet.sh allowlist  the registry allowlist, once the registry is enabled
+#   scripts/deploy-mainnet.sh demos      the dice and market demos (sends them for review too)
 #   scripts/deploy-mainnet.sh audit      audit v2, once FairDrop and Tavern21 are on mainnet
 #
 # Mainnet reviews every new package before enabling it (status at
@@ -35,6 +36,12 @@ $R/beacon/v6:r/clarion/beacon_v6
 $R/oracle/v4:r/clarion/oracle_v4
 $R/settle/v2:r/clarion/settle_v2
 "
+# Consumer demos: they import beacon v6 and settle v2. Mainnet accepts them
+# while those are still in review; they are enabled after them.
+DEMOS="
+$R/demo/dice/v5:r/clarion/demo/dice_v5
+$R/demo/resolver/v2:r/clarion/demo/resolver_v2
+"
 AUDIT_DEPS="gno.land/r/g1k6cl2huxpps9fxls8tqyxknvl7fgq9hua3f2yt/fairdrop gno.land/p/g1k6cl2huxpps9fxls8tqyxknvl7fgq9hua3f2yt/fairness gno.land/r/g10vml6stzfd36aggmqwaz7w5sy3j998f8kmtdje/tavern/v1 gno.land/p/g10vml6stzfd36aggmqwaz7w5sy3j998f8kmtdje/fairness"
 
 exists() { gnokey query vm/qfile -data "$1" -remote "$REMOTE" > /dev/null 2>&1; }
@@ -57,8 +64,8 @@ call() { # path func arg
     | grep -E "OK!|GAS USED|STORAGE|TOTAL TX COST|rror|panic" || true
 }
 
-each_core() { # fn
-  printf '%s\n' "$CORE" | while IFS=: read -r path dir; do
+each_core() { # fn [list]
+  printf '%s\n' "${2:-$CORE}" | while IFS=: read -r path dir; do
     if [ -n "$path" ]; then "$1" "$path" "$dir"; fi
   done
 }
@@ -82,12 +89,14 @@ echo "balance $(balance)ugnot"
 case "$step" in
   check)
     each_core show_one
+    each_core show_one "$DEMOS"
     show_one "$R/audit/v2"
     echo "audit v2 needs these on mainnet first:"
     for d in $AUDIT_DEPS; do show_one "$d"; done
     ;;
   simulate)
     each_core sim_one
+    each_core sim_one "$DEMOS"
     ;;
   all)
     each_core deploy_one
@@ -105,6 +114,11 @@ case "$step" in
     call "$R/registry" AddRecorder "$R/beacon/v6"
     call "$R/registry" AddRecorder "$R/settle/v2"
     echo "DEPLOY_MAINNET_ALLOWLIST_DONE"
+    ;;
+  demos)
+    each_core deploy_one "$DEMOS"
+    echo "balance after: $(balance)ugnot"
+    echo "DEPLOY_MAINNET_DEMOS_DONE"
     ;;
   audit)
     for d in $AUDIT_DEPS; do exists "$d" || { echo "Not on mainnet yet: $d. Audit v2 can't deploy until it is." >&2; exit 1; }; done
