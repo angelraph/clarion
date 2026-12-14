@@ -54,7 +54,14 @@ addpkg() { # path dir mode(only|test)
   printf '%s\n' "$PASS" | gnokey maketx addpkg -pkgpath "$1" -pkgdir "$ROOT/$2" \
     -gas-wanted "$ADDPKG_GAS" -gas-fee "$ADDPKG_FEE" -max-deposit "$MAX_DEPOSIT" -simulate "$3" \
     -chainid "$CHAINID" -remote "$REMOTE" -insecure-password-stdin -broadcast "$KEY" 2>&1 \
-    | grep -E "OK!|GAS USED|STORAGE|TOTAL TX COST|HEIGHT|rror|panic|Msg" || true
+    > "$ROOT/.addpkg.log" || true
+  if grep -q "OK!" "$ROOT/.addpkg.log"; then
+    grep -E "OK!|GAS USED|STORAGE|TOTAL TX COST|HEIGHT" "$ROOT/.addpkg.log"
+  else
+    # Show gnokey's whole answer, so the reason for a refusal isn't filtered out.
+    grep -v "^ *[0-9]* */__w/\|^panic\|/usr/local/go/" "$ROOT/.addpkg.log" | head -40
+  fi
+  rm -f "$ROOT/.addpkg.log"
 }
 
 call() { # path func arg
