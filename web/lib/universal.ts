@@ -13,7 +13,7 @@
 // Credit for the schemes is theirs. Clarion only checks them.
 
 import { queryEval } from "@/lib/gno";
-import { REALMS } from "@/lib/config";
+import { NETWORKS, REALMS, netOf } from "@/lib/config";
 
 export const EXTERNAL = {
   fairdrop: "gno.land/r/g1k6cl2huxpps9fxls8tqyxknvl7fgq9hua3f2yt/fairdrop",
@@ -236,7 +236,15 @@ export async function verifyOracle(rawSymbol: string): Promise<ProofResult | nul
   const current = await verifyOracleOn("v4", symbol);
   if (current && current.verdict !== "pending") return current;
   const previous = await verifyOracleOn("v3", symbol);
-  return previous && previous.verdict !== "pending" ? previous : current ?? previous;
+  if (previous && previous.verdict !== "pending") {
+    // Say so: the banner says mainnet, and this answer comes from elsewhere.
+    const where = NETWORKS[netOf(REALMS.oracleV4)].label;
+    return {
+      ...previous,
+      headline: `Oracle v4 on ${where} has no fresh price right now, so this checks the previous oracle (v3, ${NETWORKS[netOf(REALMS.oracleV3)].label}). ${previous.headline}`,
+    };
+  }
+  return current ?? previous;
 }
 
 async function verifyOracleOn(gen: "v3" | "v4", symbol: string): Promise<ProofResult | null> {
@@ -260,7 +268,7 @@ async function verifyOracleOn(gen: "v3" | "v4", symbol: string): Promise<ProofRe
   const local = weightedMedian(pts);
   const mt = parseTuple(marginRaw);
   const steps = [
-    `Read ${pts.length} fresh sample(s) with GetSubmissions: ${pts.map((p) => `${short(p.addr)} ${fixed8(p.price)} (stake ${gnot(p.weight)})`).join("; ") || "none"}.`,
+    `Read ${pts.length} fresh sample(s) from oracle ${gen} on ${NETWORKS[netOf(realm)].label} with GetSubmissions:${pts.map((p) => `${short(p.addr)} ${fixed8(p.price)} (stake ${gnot(p.weight)})`).join("; ") || "none"}.`,
     "Sorted them by price (ties by address) and walked the running stake to the halfway point, in this browser.",
     local === null ? "Nothing to compute." : `My stake-weighted median: ${fixed8(local)}.`,
     published === null
