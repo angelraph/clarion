@@ -8,7 +8,7 @@ Almost every interesting app on a chain needs something the chain can't make on 
 
 [![Clarion landing page](media/landing.png)](https://clarion-ochre.vercel.app)
 
-*The landing page. Every number on it, from the block counter to the proofs in the ticker, is read live from the Onyx testnet.*
+*The landing page. Every number on it is read live from the chain: the current realms from Gno.land mainnet, older history from the Onyx testnet.*
 
 Built for the **Gnome Tavern** hackathon on Gno.land.
 
@@ -16,7 +16,7 @@ Built for the **Gnome Tavern** hackathon on Gno.land.
 
 | | |
 |---|---|
-| **Network** | Gno.land Onyx testnet (`onyx-1`) |
+| **Network** | Gno.land mainnet (`gnoland-1`) for the current realms; older versions and the cross-project audits stay on the Onyx testnet (`onyx-1`) |
 | **Namespace** | `gno.land/r/g1sp8hfpueqz79vydmjya3kzk5rx7pen2pu5nwt0/clarion/...` |
 | **Current realms** | Beacon v6, Oracle v4, Settle v2, Audit v2, Registry |
 | **Randomness** | Bonded commit-reveal where the bond always exceeds the value at stake and a withheld bond is burned, so withholding a reveal is a guaranteed loss |
@@ -148,6 +148,7 @@ This is an internal review, not a professional third-party audit.
 | 2026-12-05 | Proof Room: client-side verification of beacon and oracle results |
 | 2026-12-08 | Beacon v5, oracle v3, Settle, Audit, Attack Lab, Certified and the MCP server deployed; first live v5 round; site redesign; CI |
 | 2026-12-08 | Hostile-judge review; beacon v6, oracle v4, Settle v2 and Audit v2 deployed with the fixes |
+| 2026-12-15 | On mainnet: beacon v6, oracle v4, Settle v2 and both demos passed package review; first mainnet rounds, a GNOT/USD price from 3 staked attesters and a settled market |
 
 ## Quickstart
 
@@ -218,7 +219,7 @@ media/              screenshots used in the docs
 
 ## Risks
 
-Everything runs on the Onyx testnet: test GNOT has no value and the chain can reset. All randomness comes from bonded participants, so if every joiner in a round colludes they control the result, and anyone holding more oracle stake than every honest attester combined can move a price. The security margin on each result and feed says what that would cost. The admin can propose parameter changes, but only through a 600-block public timelock. Nothing here is financial advice.
+The current realms run on Gno.land mainnet with real GNOT; older versions and the audits run on the Onyx testnet, where test GNOT has no value and the chain can reset. All randomness comes from bonded participants, so if every joiner in a round colludes they control the result, and anyone holding more oracle stake than every honest attester combined can move a price. The security margin on each result and feed says what that would cost. The admin can propose parameter changes, but only through a 600-block public timelock. Nothing here is financial advice.
 
 ## License
 

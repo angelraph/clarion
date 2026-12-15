@@ -66,8 +66,7 @@ export const NETWORKS: Record<Net, { rpc: string; chainId: string; gnoweb: strin
 
 export const LIVE_NET: Net =
   process.env.NEXT_PUBLIC_CLARION_NETWORK === "testnet" ? "testnet"
-  : process.env.NEXT_PUBLIC_CLARION_NETWORK === "mainnet" ? "mainnet"
-  : "testnet";
+  : "mainnet";
 
 export const LIVE = NETWORKS[LIVE_NET];
 

@@ -27,9 +27,7 @@ const domainOf = (realm) => `clarion-${realm.match(/beacon\/(v\d+)$/)?.[1] ?? "v
 // The current generation (beacon v6, oracle v4, settle v2) is deployed at
 // the same paths on mainnet and testnet; older generations exist only on
 // testnet. CLARION_NETWORK picks where the current generation is read from.
-export const NETWORK = process.env.CLARION_NETWORK === "mainnet" ? "mainnet"
-  : process.env.CLARION_NETWORK === "testnet" ? "testnet"
-  : "testnet";
+export const NETWORK = process.env.CLARION_NETWORK === "testnet" ? "testnet" : "mainnet";
 const MAINNET_RPC = "https://rpc.gno.land:443";
 const TESTNET_RPC = "https://rpc.onyx.testnets.gno.land:443";
 const CURRENT = [REALMS.beacon, REALMS.oracle, REALMS.settle];
