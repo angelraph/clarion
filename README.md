@@ -24,7 +24,7 @@ Built for the **Gnome Tavern** hackathon on Gno.land.
 | **Cross-project audits** | FairDrop raffles and Tavern21 roulette rounds recomputed in the VM and in your browser: 7 of 7 audited rounds pass |
 | **Verification** | Every result re-checkable in the browser, on its own gnoweb page, by another realm (`VerifyReceipt`) and by AI agents (MCP) |
 | **Governance** | Parameter changes wait 600 blocks in public before they apply |
-| **Tests** | 108 gno tests and 12 MCP tests, all passing, run by CI on every push |
+| **Tests** | 108 gno tests and 14 MCP tests, all passing, run by CI on every push |
 | **License** | MIT |
 
 ## Contents
@@ -127,7 +127,7 @@ There's no SDK, no relayer and no API key. Reads are free.
 |---|---|
 | Gno tests | 108 pass across every package and realm: beacon v6 14, oracle v4 12, audit v2 8, settle v2 2, plus the shared packages and earlier versions |
 | Gno lint | clean on every package and realm |
-| MCP server | 12 / 12 pass |
+| MCP server | 14 / 14 pass |
 | Web app | eslint and TypeScript clean, production build passes |
 | CI | all of the above on every push and pull request ([workflow](.github/workflows/ci.yml)) |
 | First live v5 round | request #1: two wallets bonded and revealed, fulfilled at block 1704174, recomputed byte for byte in the browser, `Recheck` on-chain, `Audit("clarion-beacon", 1)` passed |
