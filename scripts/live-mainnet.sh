@@ -66,7 +66,15 @@ height() { curl -s "$REMOTE/status" | sed -n 's/.*"latest_block_height": *"\([0-
 exists() { gnokey query vm/qfile -data "$1" -remote "$REMOTE" > /dev/null 2>&1; }
 
 # First line of a qeval answer, e.g. (3 uint64) or ("a|b|c" string)
-q() { gnokey query vm/qeval -data "$1" -remote "$REMOTE" 2>&1 | sed -n 's/^data: //p' | head -1; }
+# Reads retry: the public RPC drops the odd request, and an empty read
+# would stop a step for no real reason.
+q() {
+  for _try in 1 2 3 4 5; do
+    _qout=$(gnokey query vm/qeval -data "$1" -remote "$REMOTE" 2>&1 | sed -n 's/^data: //p' | head -1)
+    [ -n "$_qout" ] && { printf '%s\n' "$_qout"; return 0; }
+    sleep 3
+  done
+}
 num() { sed 's/^(\(-*[0-9]*\).*/\1/'; }
 
 # tx <key> <pkg> <func> <send or -> [args...]   prints the block height on success
